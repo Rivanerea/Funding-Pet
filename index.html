@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundingPet — Kelola Keuangan & Rawat Chibi</title>
+<meta name="description" content="FundingPet: pencatat keuangan harian dengan partner Chibi yang berevolusi setiap kali kamu mencatat transaksi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,400..700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        boxShadow: {
+          card: '0 1px 3px rgba(15,23,42,0.04)',
+          float: '0 18px 50px -24px rgba(15,23,42,0.18)'
+        }
+      }
+    }
+  };
+</script>
+<style>
+  :root{
+    --bg:#F4F7F6; --surface:#FFFFFF; --fg:#0F172A; --muted:#64748B; --border:#E2E8F0;
+    --accent:#10B981; --accent-strong:#059669; --indigo:#4F46E5; --indigo-strong:#4338CA;
+    --warn:#F59E0B; --danger:#EF4444;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    background:var(--bg); color:var(--fg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .page-aura{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(1000px 520px at 50% -18%, rgba(16,185,129,.14), transparent 70%),
+      radial-gradient(720px 420px at 100% 4%, rgba(79,70,229,.07), transparent 65%),
+      radial-gradient(700px 460px at 0% 12%, rgba(16,185,129,.06), transparent 60%);
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04);
+  }
+  .field{
+    width:100%; border:1px solid var(--border); background:#fff; border-radius:12px;
+    padding:.64rem .875rem; font-size:.875rem; line-height:1.35rem; color:var(--fg);
+    transition:border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+  }
+  .field::placeholder{ color:#94A3B8; }
+  .field:hover{ border-color:#CBD5E1; }
+  .field:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(16,185,129,.13); }
+  select.field{ appearance:none; padding-right:2.25rem;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right .8rem center;
+  }
+  .btn-primary{
+    display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+    background:var(--accent); color:#fff; font-weight:600; border-radius:12px;
+    padding:.66rem 1.05rem; min-height:44px; font-size:.875rem;
+    box-shadow:0 1px 2px rgba(16,185,129,.24);
+    transition:background-color .18s ease, transform .12s ease, box-shadow .18s ease;
+  }
+  .btn-primary:hover{ background:var(--accent-strong); box-shadow:0 6px 18px -8px rgba(5,150,105,.55); }
+  .btn-primary:active{ transform:translateY(1px); }
+  .btn-indigo{
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    background:var(--indigo); color:#fff; font-weight:600; border-radius:12px;
+    padding:.66rem 1rem; min-height:44px; font-size:.875rem;
+    transition:background-color .18s ease, transform .12s ease;
+  }
+  .btn-indigo:hover{ background:var(--indigo-strong); }
+  .btn-indigo:active{ transform:translateY(1px); }
+  .btn-ghost{
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    min-height:44px; border-radius:12px; padding:.6rem 1rem;
+    font-size:.8125rem; font-weight:600; color:#475569; background:#fff;
+    border:1px solid var(--border); transition:background-color .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .btn-ghost:hover{ background:#F8FAFC; color:#0F172A; border-color:#CBD5E1; }
+  .btn-soft{
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    min-height:40px; border-radius:10px; padding:.45rem .8rem;
+    font-size:.75rem; font-weight:600; color:#334155; background:#fff;
+    border:1px solid var(--border); transition:background-color .16s, border-color .16s, color .16s;
+  }
+  .btn-soft:hover{ background:#F8FAFC; border-color:#CBD5E1; }
+  .btn-soft-danger{
+    display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
+    min-height:40px; border-radius:10px; padding:.45rem .8rem;
+    font-size:.75rem; font-weight:600; color:#B91C1C; background:#fff;
+    border:1px solid #FECACA; transition:background-color .16s, border-color .16s;
+  }
+  .btn-soft-danger:hover{ background:#FEF2F2; border-color:#FCA5A5; }
+  .btn-primary,.btn-indigo,.btn-ghost,.btn-soft,.btn-soft-danger{
+    transition-property:background-color,border-color,color,transform,box-shadow;
+    transition-duration:.16s;
+    transition-timing-function:ease;
+  }
+  .btn-primary:hover{ box-shadow:0 0 0 3px rgba(16,185,129,.12),0 6px 18px -8px rgba(5,150,105,.55); }
+  .btn-indigo:hover{ box-shadow:0 0 0 3px rgba(79,70,229,.13),0 6px 16px -8px rgba(67,56,202,.5); }
+  .btn-primary:active,.btn-indigo:active,.btn-ghost:active,.btn-soft:active,.btn-soft-danger:active{
+    transform:translateY(2px) scale(.99);
+    box-shadow:inset 0 2px 3px rgba(15,23,42,.14),0 0 0 3px rgba(16,185,129,.18);
+  }
+  button[class]{
+    transition:transform .12s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease;
+  }
+  button:active{ transform:translateY(1px) scale(.98); box-shadow:0 0 0 3px rgba(16,185,129,.16); }
+  .auth-tab{
+    border-radius:10px; padding:.52rem .5rem; font-size:.8125rem; font-weight:600;
+    color:#64748B; transition:background-color .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .auth-tab:hover{ color:#0F172A; }
+  .auth-tab.is-active{ background:#fff; color:#0F172A; box-shadow:0 1px 2px rgba(15,23,42,.08); }
+  .menu-item{
+    display:flex; align-items:center; gap:.6rem; width:100%;
+    padding:.55rem .875rem; font-size:.8125rem; font-weight:500; color:#334155;
+    transition:background-color .15s ease, color .15s ease;
+  }
+  .menu-item:hover{ background:#F8FAFC; color:#0F172A; }
+  .icon-btn{
+    display:grid; place-items:center; height:2.25rem; width:2.25rem; border-radius:10px;
+    color:#64748B; transition:background-color .15s, color .15s;
+  }
+  .icon-btn:hover{ background:#F1F5F9; color:#0F172A; }
+  .habitat{
+    position:relative; overflow:hidden; border-radius:16px; border:1px solid #E7EFEC;
+    background:radial-gradient(120% 85% at 50% 0%, #FFFFFF 0%, #F6FBF9 45%, #EAF6F1 100%);
+  }
+  .habitat-rings{
+    position:absolute; left:50%; top:46%; width:300px; height:300px; transform:translate(-50%,-50%);
+    border-radius:9999px; border:1px solid rgba(16,185,129,.14);
+    box-shadow:0 0 0 28px rgba(16,185,129,.05), 0 0 0 62px rgba(16,185,129,.032);
+    pointer-events:none;
+  }
+  .habitat-dot{
+    position:absolute; border-radius:9999px; background:rgba(16,185,129,.35);
+    animation:drift 7s ease-in-out infinite;
+  }
+  .pet-float{ animation:floaty 5s ease-in-out infinite; }
+  .pet-option{
+    position:relative; display:block; text-align:center; cursor:pointer;
+    border:1.5px solid var(--border); background:#fff; border-radius:14px;
+    padding:.55rem .35rem .6rem; transition:border-color .16s, background-color .16s, box-shadow .16s;
+  }
+  .pet-option:hover{ border-color:#CBD5E1; background:#F8FAFC; }
+  .pet-option.is-selected{
+    border-color:var(--accent); background:#ECFDF5;
+    box-shadow:0 0 0 3px rgba(16,185,129,.12);
+  }
+  .pet-option .check{ opacity:0; transition:opacity .16s ease; }
+  .pet-option.is-selected .check{ opacity:1; }
+  .pet-option:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
+  .modal-panel{ animation:panel-in .22s cubic-bezier(.2,.8,.2,1) both; }
+  .toast-in{ animation:toast-in .26s cubic-bezier(.2,.8,.2,1) both; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-7px); } }
+  @keyframes drift{ 0%,100%{ transform:translateY(0); opacity:.45; } 50%{ transform:translateY(-9px); opacity:.9; } }
+  @keyframes panel-in{ from{ opacity:0; transform:translateY(12px) scale(.985); } to{ opacity:1; transform:none; } }
+  @keyframes toast-in{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="page-aura" aria-hidden="true"></div>
+
+<main id="auth-view" class="relative z-10 flex min-h-screen items-start justify-center px-4 py-8 sm:items-center sm:py-12" data-od-id="auth-view">
+  <div class="w-full max-w-md">
+    <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-float sm:p-8" data-od-id="auth-card">
+      <div class="text-center">
+        <span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/15">
+          <i data-lucide="wallet" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">FundingPet</h1>
+        <p class="mx-auto mt-1.5 max-w-[19rem] text-[13px] leading-relaxed text-slate-500">Kelola keuangan harianmu dan rawat partner Chibi berevolusi.</p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Mode akun">
+        <button id="tab-login" type="button" role="tab" aria-selected="true" class="auth-tab is-active">Masuk Akun</button>
+        <button id="tab-register" type="button" role="tab" aria-selected="false" class="auth-tab">Daftar Baru</button>
+      </div>
+
+      <div id="login-panel" class="mt-6">
+        <form id="form-login" class="space-y-4" data-od-id="login-form">
+          <label class="block" for="login-identity">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Email atau Username</span>
+            <span class="relative block">
+              <i data-lucide="mail" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+              <input id="login-identity" type="text" required autocomplete="username" class="field pl-10" placeholder="nama@email.com atau @username">
+            </span>
+          </label>
+          <label class="block" for="login-password">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Password</span>
+            <span class="relative block">
+              <i data-lucide="lock" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+              <input id="login-password" type="password" required autocomplete="current-password" class="field px-10" placeholder="Masukkan password">
+              <button id="toggle-login-password" type="button" class="icon-btn absolute right-1.5 top-1/2 -translate-y-1/2" aria-label="Tampilkan password">
+                <i data-lucide="eye" class="h-4 w-4" aria-hidden="true"></i>
+              </button>
+            </span>
+          </label>
+          <button type="submit" class="btn-primary w-full" data-od-id="login-submit">
+            <span>Masuk ke Dashboard</span>
+            <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+          </button>
+        </form>
+          <button id="forgot-password" type="button" class="mt-2 w-full py-2 text-center text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-800">
+            Lupa password?
+          </button>
+          <button id="demo-login" type="button" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold text-slate-500 transition-colors hover:text-emerald-700">
+            <i data-lucide="zap" class="h-3.5 w-3.5" aria-hidden="true"></i>
+            <span>Masuk Cepat (Akun Baru Kosong)</span>
+        </button>
+      </div>
+
+      <form id="form-register" class="mt-6 hidden space-y-4" data-od-id="register-form">
+        <label class="block" for="reg-name">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Nama Lengkap</span>
+          <input id="reg-name" type="text" required autocomplete="name" class="field" placeholder="Contoh: Budi Santoso">
+        </label>
+        <label class="block" for="reg-username">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Username</span>
+          <span class="relative block">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">@</span>
+            <input id="reg-username" type="text" required autocomplete="username" class="field pl-8" placeholder="budisantoso">
+          </span>
+        </label>
+        <label class="block" for="reg-email">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Email</span>
+          <input id="reg-email" type="email" required autocomplete="email" class="field" placeholder="nama@email.com">
+        </label>
+        <label class="block" for="reg-password">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Password</span>
+          <span class="relative block">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <i data-lucide="lock" class="h-4 w-4" aria-hidden="true"></i>
+            </span>
+            <input id="reg-password" type="password" required minlength="6" autocomplete="new-password" class="field px-10" placeholder="Minimal 6 karakter">
+            <button id="toggle-reg-password" type="button" class="icon-btn absolute right-1.5 top-1/2 -translate-y-1/2" aria-label="Tampilkan password">
+              <i data-lucide="eye" class="h-4 w-4" aria-hidden="true"></i>
+            </button>
+          </span>
+        </label>
+
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-600">Pilih Partner Chibi</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Evolusi</span>
+          </div>
+          <div class="mt-2 grid grid-cols-3 gap-2" data-pet-group="register">
+            <label class="pet-option is-selected" data-pet-option="axolotl">
+              <input type="radio" name="reg-pet" value="axolotl" class="sr-only" checked>
+              <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+              <span class="mx-auto block h-14 w-14" data-pet-mini="axolotl" data-uid="reg-axolotl"></span>
+              <span class="mt-1 block text-[11px] font-bold text-slate-800">Axolotl</span>
+              <span class="block text-[10px] font-medium text-slate-400">Elemen Air</span>
+            </label>
+            <label class="pet-option" data-pet-option="arctic_fox">
+              <input type="radio" name="reg-pet" value="arctic_fox" class="sr-only">
+              <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+              <span class="mx-auto block h-14 w-14" data-pet-mini="arctic_fox" data-uid="reg-fox"></span>
+              <span class="mt-1 block text-[11px] font-bold text-slate-800">Rubah Salju</span>
+              <span class="block text-[10px] font-medium text-slate-400">Elemen Es</span>
+            </label>
+            <label class="pet-option" data-pet-option="red_panda">
+              <input type="radio" name="reg-pet" value="red_panda" class="sr-only">
+              <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+              <span class="mx-auto block h-14 w-14" data-pet-mini="red_panda" data-uid="reg-panda"></span>
+              <span class="mt-1 block text-[11px] font-bold text-slate-800">Panda Merah</span>
+              <span class="block text-[10px] font-medium text-slate-400">Elemen Hutan</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="block" for="reg-limit">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Target Batas Pengeluaran Harian (Rp)</span>
+          <input id="reg-limit" type="number" min="1000" step="1000" value="50000" required class="field tabular-nums">
+          <span class="mt-1.5 block text-[11px] text-slate-400">Bisa diubah kapan saja lewat menu Atur Pet &amp; Limit.</span>
+        </label>
+
+        <button type="submit" class="btn-primary w-full" data-od-id="register-submit">
+          <i data-lucide="sparkles" class="h-4 w-4" aria-hidden="true"></i>
+          <span>Buat Akun &amp; Mulai</span>
+        </button>
+      </form>
+    </div>
+    <p class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">Prototipe antarmuka. Data hanya tersimpan selama sesi berlangsung.</p>
+  </div>
+</main>
+
+<div id="modal-reset-password" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+  <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
+  <div class="relative flex min-h-full items-center justify-center px-4 py-6">
+    <div class="modal-panel w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div>
+          <h2 id="reset-password-title" class="text-base font-bold tracking-tight text-slate-900">Lupa Password?</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">Masukkan email akun untuk meminta tautan reset password.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Tutup lupa password">
+          <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="reset-password-form" class="space-y-4 px-5 py-5 sm:px-6">
+        <label class="block" for="reset-password-email">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Email</span>
+          <input id="reset-password-email" type="email" required autocomplete="email" class="field" placeholder="nama@email.com">
+        </label>
+        <p id="reset-password-status" class="hidden rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800" role="status" aria-live="polite"></p>
+        <p class="text-[11px] leading-relaxed text-slate-400">Prototipe ini belum terhubung ke layanan email, jadi tautan reset belum dapat dikirim.</p>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" class="btn-ghost" data-close>Batal</button>
+          <button type="submit" class="btn-primary">Kirim Tautan Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="dashboard-view" class="relative z-10 hidden pb-14">
+  <header class="mx-auto max-w-6xl px-3 pt-4 sm:px-5" data-od-id="dashboard-navbar">
+    <div class="flex items-center justify-between gap-2 rounded-full border border-slate-200/80 bg-white/90 px-3 py-2.5 shadow-sm backdrop-blur-md sm:gap-4 sm:px-5">
+      <a href="#" class="flex min-w-0 items-center gap-2.5" aria-label="FundingPet">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
+          <i data-lucide="wallet" class="h-[18px] w-[18px]" aria-hidden="true"></i>
+        </span>
+        <span class="hidden text-[15px] font-extrabold tracking-tight text-slate-900 min-[440px]:inline">FundingPet</span>
+      </a>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span class="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-600 sm:text-xs">
+          <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-500" aria-hidden="true"></i>
+          <span id="nav-streak" class="tabular-nums">0 Hari</span>
+          <span class="hidden sm:inline">Streak</span>
+        </span>
+        <button id="btn-open-friends" type="button" class="flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 transition-all hover:bg-indigo-100 active:scale-95 sm:px-3.5 sm:text-xs" aria-label="Teman dan papan peringkat" data-od-id="friends-trigger">
+          <i data-lucide="users" class="h-3.5 w-3.5" aria-hidden="true"></i>
+          <span id="nav-friend-count" class="hidden sm:inline">Teman (0)</span>
+        </button>
+        <button id="btn-open-pet" type="button" class="group flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition-all hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 sm:px-3.5 sm:text-xs" aria-label="Atur pet dan batas harian" data-od-id="pet-settings-trigger">
+          <i data-lucide="settings" class="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true"></i>
+          <span class="hidden md:inline">Atur Pet &amp; Limit</span>
+        </button>
+        <div id="profile-wrap" class="relative">
+          <button id="btn-profile" type="button" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-1.5 transition-colors hover:bg-slate-100 sm:pr-3" aria-haspopup="menu" aria-expanded="false">
+            <span id="nav-avatar" class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-600 text-xs font-bold text-white">PB</span>
+            <span id="nav-username" class="hidden text-xs font-semibold text-slate-800 sm:inline">Pengguna Baru</span>
+            <i data-lucide="chevron-down" class="hidden h-3.5 w-3.5 text-slate-400 sm:block" aria-hidden="true"></i>
+          </button>
+          <div id="profile-menu" class="absolute right-0 top-12 z-40 hidden w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg" role="menu">
+            <div class="border-b border-slate-100 px-3.5 py-2.5">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Masuk sebagai</p>
+              <p id="menu-username" class="truncate text-sm font-semibold text-slate-800">@penggunabaru</p>
+            </div>
+            <button id="btn-open-account" type="button" class="menu-item" role="menuitem">
+              <i data-lucide="user-cog" class="h-4 w-4 text-slate-400" aria-hidden="true"></i>
+              <span>Pengaturan Akun &amp; Profil</span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button id="btn-logout" type="button" class="menu-item text-red-600 hover:bg-red-50 hover:text-red-700" role="menuitem">
+              <i data-lucide="log-out" class="h-4 w-4" aria-hidden="true"></i>
+              <span>Keluar Akun</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto mt-6 max-w-6xl space-y-6 px-4 sm:px-5">
+    <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+      <article class="card flex flex-col p-5 sm:p-6 lg:col-span-5" data-od-id="pet-card">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-sm font-semibold text-slate-500">Partner Chibi</h2>
+          <span id="pet-level-badge" class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">Level 1 • Tahap Awal</span>
+        </div>
+        <div class="habitat relative mt-4 flex min-h-[264px] flex-1 flex-col items-center justify-center px-4 py-5">
+          <div class="habitat-rings" aria-hidden="true"></div>
+          <span class="habitat-dot left-[16%] top-[24%] h-1.5 w-1.5" aria-hidden="true" style="animation-delay:-.4s"></span>
+          <span class="habitat-dot right-[14%] top-[36%] h-1 w-1" aria-hidden="true" style="animation-delay:-1.8s"></span>
+          <span class="habitat-dot left-[24%] bottom-[30%] h-1 w-1" aria-hidden="true" style="animation-delay:-3.1s"></span>
+          <div id="pet-visual-container" class="pet-float relative h-[188px] w-[188px]"></div>
+          <div id="pet-mood-badge" class="relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5 text-slate-400" aria-hidden="true"></i>
+            <span>Status: Menunggu Catatan Pertama</span>
+          </div>
+        </div>
+        <div class="mt-5">
+          <div class="flex items-end justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Partner</p>
+              <h3 id="pet-display-name" class="truncate text-lg font-bold leading-tight text-slate-900">Axie</h3>
+            </div>
+            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">EXP Evolusi</span>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-slate-500">Progres menuju evolusi</span>
+            <span id="pet-exp-text" class="tabular-nums text-slate-700">0 / 100 EXP</span>
+          </div>
+          <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div id="pet-exp-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card flex flex-col p-5 sm:p-6 lg:col-span-7" data-od-id="finance-overview">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Total Saldo Saat Ini</p>
+            <div id="total-balance" class="mt-1 text-[32px] font-extrabold leading-tight tracking-tight text-slate-900 tabular-nums sm:text-4xl">Rp 0</div>
+          </div>
+          <p id="today-label" class="rounded-full bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-500"></p>
+        </div>
+
+        <div class="my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="flex items-center gap-3.5 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4" data-od-id="income-summary">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
+              <i data-lucide="arrow-down-left" class="h-[18px] w-[18px]" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700/70">Total Pemasukan</p>
+              <p id="total-income" class="truncate text-lg font-bold leading-tight text-emerald-700 tabular-nums">Rp 0</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3.5 rounded-xl border border-red-100 bg-red-50/60 p-4" data-od-id="expense-summary">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-500/10 text-red-600">
+              <i data-lucide="arrow-up-right" class="h-[18px] w-[18px]" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-red-600/70">Total Pengeluaran</p>
+              <p id="total-expense" class="truncate text-lg font-bold leading-tight text-red-600 tabular-nums">Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-auto rounded-xl border border-slate-200/70 bg-slate-50 p-4" data-od-id="daily-limit">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+            <span class="font-semibold text-slate-600">Batas Pengeluaran Harian</span>
+            <span id="daily-limit-text" class="font-semibold text-slate-800 tabular-nums">Rp 0 / Rp 50.000</span>
+          </div>
+          <div class="my-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div id="daily-limit-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div>
+          </div>
+          <p id="daily-limit-status" class="text-xs leading-relaxed text-slate-500">Belum ada pengeluaran hari ini. Batas harian default Rp 50.000.</p>
+        </div>
+      </article>
+    </div>
+
+    <section class="card p-5 sm:p-6" data-od-id="quick-entry">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 class="text-base font-bold tracking-tight text-slate-900">Catat Transaksi Baru</h2>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5" aria-hidden="true"></i>
+          +20 EXP per catatan
+        </span>
+      </div>
+      <form id="tx-form" class="mt-4 grid grid-cols-1 items-end gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+        <label class="block sm:col-span-2 lg:col-span-4" for="tx-desc">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Keterangan</span>
+          <input id="tx-desc" type="text" required maxlength="80" class="field" placeholder="Contoh: Makan Siang / Uang Saku">
+        </label>
+        <label class="block lg:col-span-2" for="tx-amount">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Nominal (Rp)</span>
+          <input id="tx-amount" type="number" min="1" step="1" required class="field tabular-nums" placeholder="0">
+        </label>
+        <label class="block lg:col-span-2" for="tx-type">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Tipe</span>
+          <select id="tx-type" class="field">
+            <option value="expense">Pengeluaran (-)</option>
+            <option value="income">Pemasukan (+)</option>
+          </select>
+        </label>
+        <label class="block lg:col-span-2" for="tx-category">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">Kategori</span>
+          <select id="tx-category" class="field">
+            <option value="Makanan">Makanan</option>
+            <option value="Transportasi">Transportasi</option>
+            <option value="Sekolah">Sekolah</option>
+            <option value="Hiburan">Hiburan</option>
+            <option value="Tabungan">Tabungan</option>
+            <option value="Uang Saku">Uang Saku</option>
+          </select>
+        </label>
+        <button type="submit" class="btn-primary w-full sm:col-span-2 lg:col-span-2" data-od-id="save-transaction">
+          <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+          <span>Simpan</span>
+        </button>
+      </form>
+    </section>
+
+    <section class="card overflow-hidden" data-od-id="transaction-history">
+      <div class="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-base font-bold tracking-tight text-slate-900">Riwayat Transaksi</h2>
+          <span id="tx-count-badge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">0 Catatan</span>
+        </div>
+        <div class="flex w-full flex-col gap-2.5 sm:flex-row lg:w-auto">
+          <span class="relative block sm:w-56">
+            <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+            <input id="tx-search" type="search" class="field pl-10" placeholder="Cari keterangan..." aria-label="Cari transaksi">
+          </span>
+          <select id="tx-filter" class="field sm:w-40" aria-label="Filter tipe transaksi">
+            <option value="all">Semua Tipe</option>
+            <option value="income">Pemasukan</option>
+            <option value="expense">Pengeluaran</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tx-table-wrap" class="hidden overflow-x-auto">
+        <table class="w-full min-w-[620px] text-sm">
+          <thead>
+            <tr class="border-b border-slate-100 bg-slate-50/60 text-left">
+              <th scope="col" class="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Tanggal</th>
+              <th scope="col" class="px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Kategori</th>
+              <th scope="col" class="px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Keterangan</th>
+              <th scope="col" class="px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Nominal</th>
+              <th scope="col" class="px-5 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tx-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="tx-empty-state" class="px-6 py-14 text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-400">
+          <i data-lucide="receipt" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <h3 id="tx-empty-title" class="mt-4 text-sm font-bold text-slate-800">Belum Ada Riwayat Transaksi</h3>
+        <p id="tx-empty-copy" class="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">Mulai catat pemasukan atau pengeluaran pertamamu di formulir atas untuk merawat Chibi.</p>
+      </div>
+    </section>
+
+    <p class="pt-1 text-center text-[11px] text-slate-400">FundingPet — data prototipe ini tidak dikirim ke server mana pun.</p>
+  </main>
+</div>
+
+<div id="modal-pet-settings" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="pet-modal-title">
+  <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
+  <div class="relative flex min-h-full items-center justify-center px-4 py-6 sm:py-10">
+    <div class="modal-panel w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div>
+          <h2 id="pet-modal-title" class="text-base font-bold tracking-tight text-slate-900">Atur Pet &amp; Limit</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Ganti partner Chibi dan atur batas pengeluaran harian.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Tutup pengaturan pet">
+          <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="pet-settings-form" class="px-5 py-5 sm:px-6">
+        <div class="habitat relative flex h-44 items-center justify-center">
+          <div class="habitat-rings" style="width:230px;height:230px" aria-hidden="true"></div>
+          <div id="modal-pet-preview" class="relative h-36 w-36"></div>
+        </div>
+        <div class="mt-5 space-y-4">
+          <label class="block" for="pet-name-input">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Nama Pet</span>
+            <input id="pet-name-input" type="text" required maxlength="18" class="field" placeholder="Nama partner Chibi">
+          </label>
+          <div>
+            <span class="text-xs font-semibold text-slate-600">Varian Chibi</span>
+            <div class="mt-2 grid grid-cols-3 gap-2" data-pet-group="settings">
+              <label class="pet-option" data-pet-option="axolotl">
+                <input type="radio" name="pet-variant" value="axolotl" class="sr-only">
+                <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+                <span class="mx-auto block h-12 w-12" data-pet-mini="axolotl" data-uid="set-axolotl"></span>
+                <span class="mt-1 block text-[11px] font-bold text-slate-800">Axolotl</span>
+                <span class="block text-[10px] font-medium text-slate-400">Elemen Air</span>
+              </label>
+              <label class="pet-option" data-pet-option="arctic_fox">
+                <input type="radio" name="pet-variant" value="arctic_fox" class="sr-only">
+                <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+                <span class="mx-auto block h-12 w-12" data-pet-mini="arctic_fox" data-uid="set-fox"></span>
+                <span class="mt-1 block text-[11px] font-bold text-slate-800">Rubah Salju</span>
+                <span class="block text-[10px] font-medium text-slate-400">Elemen Es</span>
+              </label>
+              <label class="pet-option" data-pet-option="red_panda">
+                <input type="radio" name="pet-variant" value="red_panda" class="sr-only">
+                <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+                <span class="mx-auto block h-12 w-12" data-pet-mini="red_panda" data-uid="set-panda"></span>
+                <span class="mt-1 block text-[11px] font-bold text-slate-800">Panda Merah</span>
+                <span class="block text-[10px] font-medium text-slate-400">Elemen Hutan</span>
+              </label>
+            </div>
+          </div>
+          <label class="block" for="pet-limit-input">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Batas Pengeluaran Harian (Rp)</span>
+            <input id="pet-limit-input" type="number" min="1000" step="1000" required class="field tabular-nums" placeholder="50000">
+          </label>
+        </div>
+        <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" class="btn-ghost" data-close>Batal</button>
+          <button type="submit" class="btn-primary" data-od-id="save-pet-settings">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="modal-friends" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="friends-modal-title">
+  <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
+  <div class="relative flex min-h-full items-center justify-center px-4 py-6 sm:py-10">
+    <div class="modal-panel w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div>
+          <h2 id="friends-modal-title" class="text-base font-bold tracking-tight text-slate-900">Teman &amp; Papan Peringkat</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Bandingkan level Chibi dan streak harian.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Tutup teman">
+          <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="px-5 py-5 sm:px-6">
+        <form id="friend-form" class="flex flex-col gap-2 sm:flex-row" data-od-id="add-friend-form">
+          <input id="friend-username" type="text" required maxlength="30" class="field flex-1" placeholder="Username teman (cth: @rina)" aria-label="Username teman">
+          <button type="submit" class="btn-indigo shrink-0" data-od-id="add-friend-submit">Tambah Teman</button>
+        </form>
+        <div class="mt-5 flex items-center justify-between">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Papan Peringkat</h3>
+          <span id="friends-count-badge" class="text-[11px] font-semibold text-slate-500">0 teman</span>
+        </div>
+        <div id="friends-list-container" class="mt-2.5"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-account" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+  <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
+  <div class="relative flex min-h-full items-center justify-center px-4 py-6 sm:py-10">
+    <div class="modal-panel w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div>
+          <h2 id="account-modal-title" class="text-base font-bold tracking-tight text-slate-900">Pengaturan Akun</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Perbarui identitas dan foto profilmu.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Tutup pengaturan akun">
+          <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="account-form" class="px-5 py-5 sm:px-6">
+        <div class="flex items-center gap-4">
+          <span id="account-avatar-preview" class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-600 text-2xl font-bold text-white ring-4 ring-slate-100">PB</span>
+          <div class="flex flex-wrap gap-2">
+            <label for="avatar-input" class="btn-soft cursor-pointer">
+              <i data-lucide="upload" class="h-3.5 w-3.5" aria-hidden="true"></i>
+              <span>Pilih Foto Profil</span>
+            </label>
+            <input id="avatar-input" type="file" accept="image/*" class="hidden">
+            <button type="button" id="remove-avatar" class="btn-soft-danger">Hapus Foto</button>
+          </div>
+        </div>
+        <div class="mt-5 space-y-4">
+          <label class="block" for="account-name">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Nama Lengkap</span>
+            <input id="account-name" type="text" required maxlength="40" class="field" placeholder="Nama lengkap">
+          </label>
+          <label class="block" for="account-username">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Username</span>
+            <span class="relative block">
+              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">@</span>
+              <input id="account-username" type="text" required maxlength="30" class="field pl-8" placeholder="username">
+            </span>
+          </label>
+        </div>
+        <div class="my-5 border-t border-slate-100"></div>
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ganti Password</h3>
+          <p class="mt-1 text-[11px] text-slate-400">Biarkan kosong jika tidak ingin mengganti password.</p>
+          <div class="mt-3 space-y-3">
+            <label class="block" for="account-password">
+              <span class="mb-1.5 block text-xs font-semibold text-slate-600">Password Baru</span>
+              <input id="account-password" type="password" minlength="6" autocomplete="new-password" class="field" placeholder="Minimal 6 karakter">
+            </label>
+            <label class="block" for="account-password-confirm">
+              <span class="mb-1.5 block text-xs font-semibold text-slate-600">Konfirmasi Password Baru</span>
+              <input id="account-password-confirm" type="password" minlength="6" autocomplete="new-password" class="field" placeholder="Ulangi password baru">
+            </label>
+            <p id="password-error" class="hidden text-xs font-medium text-red-600" role="alert"></p>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" class="btn-ghost" data-close>Batal</button>
+          <button type="submit" class="btn-primary" data-od-id="save-account">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="pointer-events-none fixed bottom-5 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:right-5" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const PETS = {
+    axolotl: { name: 'Chibi Axolotl', element: 'Elemen Air', defaultName: 'Axie' },
+    arctic_fox: { name: 'Chibi Rubah Salju', element: 'Elemen Es', defaultName: 'Nix' },
+    red_panda: { name: 'Chibi Panda Merah', element: 'Elemen Hutan', defaultName: 'Pandi' }
+  };
+  const LEVEL_NAMES = ['Tahap Awal', 'Tahap Berkembang', 'Tahap Tangguh', 'Tahap Agung', 'Tahap Legendaris'];
+  const CATEGORY_STYLES = {
+    'Makanan': 'border-amber-200/70 bg-amber-50 text-amber-700',
+    'Transportasi': 'border-sky-200/70 bg-sky-50 text-sky-700',
+    'Sekolah': 'border-indigo-200/70 bg-indigo-50 text-indigo-700',
+    'Hiburan': 'border-fuchsia-200/70 bg-fuchsia-50 text-fuchsia-700',
+    'Tabungan': 'border-emerald-200/70 bg-emerald-50 text-emerald-700',
+    'Uang Saku': 'border-slate-200/70 bg-slate-100 text-slate-600'
+  };
+
+  const appState = {
+    user: { name: '', username: '', email: '', avatarUrl: null },
+    balance: 0, income: 0, expense: 0, dailySpent: 0, dailyLimit: 50000,
+    exp: 0, level: 1, streak: 0,
+    petType: 'axolotl', petName: 'Axie',
+    transactions: [], friends: []
+  };
+
+  const rupiah = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(n || 0));
+  const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const dateFmt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  const todayFmt = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayKey = (d) => {
+    const x = new Date(d);
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  };
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const normalizeUsername = (value) => String(value || '').trim().replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+  const isValidUsername = (value) => /^[a-z0-9][a-z0-9._-]{2,29}$/.test(value);
+  const levelName = (l) => LEVEL_NAMES[Math.min(l, LEVEL_NAMES.length) - 1] || LEVEL_NAMES[LEVEL_NAMES.length - 1];
+  const initials = (name) => {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+    return (parts.map((p) => p[0]).join('') || 'FP').toUpperCase();
+  };
+  const paintIcons = () => { if (window.lucide) window.lucide.createIcons(); };
+
+  function star(x, y, r) {
+    const k = r * 0.28;
+    return 'M' + x + ' ' + (y - r) + ' L' + (x + k) + ' ' + (y - k) + ' L' + (x + r) + ' ' + y + ' L' + (x + k) + ' ' + (y + k) + ' L' + x + ' ' + (y + r) + ' L' + (x - k) + ' ' + (y + k) + ' L' + (x - r) + ' ' + y + ' L' + (x - k) + ' ' + (y - k) + ' Z';
+  }
+
+  function petAccessories(level) {
+    let out = '';
+    if (level >= 2) {
+      out += '<path d="M78 122 C 96 134 124 134 142 122 L142 135 C 124 147 96 147 78 135 Z" fill="#10B981"/>' +
+        '<path d="M133 138 C 141 151 139 165 131 171 C 123 165 125 151 129 140 Z" fill="#059669"/>' +
+        '<path d="M83 127 C 96 136 124 136 137 127" stroke="#34D399" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>';
+    }
+    if (level >= 3) {
+      out += '<path d="M94 34 L98 17 L107 26 L116 14 L125 26 L134 17 L138 34 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<circle cx="101" cy="30" r="1.9" fill="#FEF3C7"/><circle cx="116" cy="30" r="1.9" fill="#FEF3C7"/><circle cx="131" cy="30" r="1.9" fill="#FEF3C7"/>';
+    }
+    if (level >= 4) {
+      out += '<g fill="#FBBF24" opacity=".9"><path d="' + star(42, 52, 7) + '"/><path d="' + star(182, 74, 5.5) + '"/><path d="' + star(164, 30, 4.5) + '"/></g>';
+    }
+    return out;
+  }
+
+  function axolotlSVG(level, uid) {
+    const b = 'ax-' + uid;
+    return '<defs>' +
+      '<linearGradient id="body-' + b + '" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFD1E8"/><stop offset="1" stop-color="#F472B6"/></linearGradient>' +
+      '<linearGradient id="tail-' + b + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBCFE8"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient>' +
+      '</defs>' +
+      '<ellipse cx="110" cy="198" rx="54" ry="8" fill="#0F172A" opacity=".07"/>' +
+      '<path d="M144 152 C 172 144 196 158 190 178 C 185 196 163 199 150 184 C 160 177 158 163 144 158 Z" fill="url(#tail-' + b + ')"/>' +
+      '<g stroke="#FB7185" stroke-width="6" stroke-linecap="round" fill="none">' +
+        '<path d="M64 66 C 48 58 40 46 38 33"/><path d="M58 84 C 42 82 30 74 24 63"/><path d="M64 102 C 48 106 36 104 26 96"/>' +
+        '<path d="M156 66 C 172 58 180 46 182 33"/><path d="M162 84 C 178 82 190 74 196 63"/><path d="M156 102 C 172 106 184 104 194 96"/>' +
+      '</g>' +
+      '<g fill="#F43F5E"><circle cx="38" cy="32" r="5"/><circle cx="23" cy="62" r="5"/><circle cx="25" cy="95" r="5"/><circle cx="182" cy="32" r="5"/><circle cx="197" cy="62" r="5"/><circle cx="195" cy="95" r="5"/></g>' +
+      '<ellipse cx="74" cy="148" rx="10" ry="14" fill="#F9A8D4" transform="rotate(-18 74 148)"/>' +
+      '<ellipse cx="146" cy="148" rx="10" ry="14" fill="#F9A8D4" transform="rotate(18 146 148)"/>' +
+      '<ellipse cx="92" cy="180" rx="14" ry="8" fill="#F9A8D4"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#F9A8D4"/>' +
+      '<ellipse cx="110" cy="152" rx="42" ry="34" fill="url(#body-' + b + ')"/>' +
+      '<ellipse cx="110" cy="159" rx="25" ry="23" fill="#FFF1F7" opacity=".92"/>' +
+      '<ellipse cx="110" cy="84" rx="53" ry="45" fill="url(#body-' + b + ')"/>' +
+      '<ellipse cx="110" cy="96" rx="38" ry="30" fill="#FBCFE8" opacity=".4"/>' +
+      '<ellipse cx="68" cy="100" rx="9" ry="5" fill="#FB7185" opacity=".38"/><ellipse cx="152" cy="100" rx="9" ry="5" fill="#FB7185" opacity=".38"/>' +
+      '<ellipse cx="91" cy="86" rx="6.4" ry="7" fill="#1F2937"/><ellipse cx="129" cy="86" rx="6.4" ry="7" fill="#1F2937"/>' +
+      '<circle cx="93.4" cy="83" r="2.2" fill="#fff"/><circle cx="131.4" cy="83" r="2.2" fill="#fff"/>' +
+      '<circle cx="88.6" cy="89.5" r="1" fill="#fff" opacity=".8"/><circle cx="126.6" cy="89.5" r="1" fill="#fff" opacity=".8"/>' +
+      '<path d="M103 101 Q110 108 117 101" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      petAccessories(level);
+  }
+
+  function foxSVG(level, uid) {
+    const b = 'fx-' + uid;
+    return '<defs>' +
+      '<linearGradient id="body-' + b + '" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE7F5"/></linearGradient>' +
+      '<linearGradient id="tail-' + b + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7DAF2"/></linearGradient>' +
+      '</defs>' +
+      '<ellipse cx="110" cy="198" rx="54" ry="8" fill="#0F172A" opacity=".07"/>' +
+      '<path d="M140 176 C 170 188 200 174 198 146 C 197 122 178 108 160 118 C 148 124 150 140 158 150 C 166 160 158 172 140 170 Z" fill="url(#tail-' + b + ')"/>' +
+      '<path d="M166 122 C 180 120 190 132 190 146 C 190 160 180 170 168 172 C 174 162 176 150 170 140 C 167 134 165 128 166 122 Z" fill="#EFF6FF"/>' +
+      '<path d="M78 52 C 74 32 70 20 66 16 C 80 16 94 26 100 38 Z" fill="url(#body-' + b + ')"/>' +
+      '<path d="M142 52 C 146 32 150 20 154 16 C 140 16 126 26 120 38 Z" fill="url(#body-' + b + ')"/>' +
+      '<path d="M79 46 C 77 33 74 25 72 22 C 82 25 89 32 93 39 Z" fill="#BFDBFE"/>' +
+      '<path d="M141 46 C 143 33 146 25 148 22 C 138 25 131 32 127 39 Z" fill="#BFDBFE"/>' +
+      '<ellipse cx="74" cy="150" rx="10" ry="14" fill="#E2E8F0" transform="rotate(-18 74 150)"/>' +
+      '<ellipse cx="146" cy="150" rx="10" ry="14" fill="#E2E8F0" transform="rotate(18 146 150)"/>' +
+      '<ellipse cx="92" cy="180" rx="14" ry="8" fill="#E2E8F0"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#E2E8F0"/>' +
+      '<ellipse cx="110" cy="154" rx="41" ry="33" fill="url(#body-' + b + ')"/>' +
+      '<ellipse cx="110" cy="161" rx="24" ry="22" fill="#FFFFFF"/>' +
+      '<ellipse cx="110" cy="124" rx="30" ry="6" fill="#DBEAFE" opacity=".55"/>' +
+      '<ellipse cx="110" cy="90" rx="51" ry="43" fill="url(#body-' + b + ')"/>' +
+      '<path d="M61 96 q-9 2 -7 11 q8 3 14 -4 z" fill="#FFFFFF"/><path d="M159 96 q9 2 7 11 q-8 3 -14 -4 z" fill="#FFFFFF"/>' +
+      '<ellipse cx="89" cy="86" rx="16" ry="13" fill="#F8FAFC" opacity=".7"/><ellipse cx="131" cy="86" rx="16" ry="13" fill="#F8FAFC" opacity=".7"/>' +
+      '<ellipse cx="110" cy="103" rx="17" ry="11" fill="#FFFFFF"/>' +
+      '<ellipse cx="68" cy="101" rx="8" ry="4.5" fill="#93C5FD" opacity=".45"/><ellipse cx="152" cy="101" rx="8" ry="4.5" fill="#93C5FD" opacity=".45"/>' +
+      '<ellipse cx="91" cy="86" rx="6.2" ry="6.8" fill="#1F2937"/><ellipse cx="129" cy="86" rx="6.2" ry="6.8" fill="#1F2937"/>' +
+      '<circle cx="93.3" cy="83.2" r="2.2" fill="#fff"/><circle cx="131.3" cy="83.2" r="2.2" fill="#fff"/>' +
+      '<circle cx="88.7" cy="89.4" r="1" fill="#fff" opacity=".8"/><circle cx="126.7" cy="89.4" r="1" fill="#fff" opacity=".8"/>' +
+      '<path d="M106 99 q4 -3 8 0 q-1 5 -4 6 q-3 -1 -4 -6 z" fill="#334155"/>' +
+      '<path d="M110 108 v3 M110 111 q-4 5 -8 2 M110 111 q4 5 8 2" stroke="#475569" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+      petAccessories(level);
+  }
+
+  function pandaSVG(level, uid) {
+    const b = 'pd-' + uid;
+    const tail = 'M146 156 C 176 146 198 162 192 184 C 186 202 162 200 150 184 Z';
+    return '<defs>' +
+      '<linearGradient id="body-' + b + '" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FDBA74"/><stop offset="1" stop-color="#EA580C"/></linearGradient>' +
+      '<linearGradient id="tail-' + b + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#C2410C"/></linearGradient>' +
+      '<clipPath id="clip-' + b + '"><path d="' + tail + '"/></clipPath>' +
+      '</defs>' +
+      '<ellipse cx="110" cy="198" rx="54" ry="8" fill="#0F172A" opacity=".07"/>' +
+      '<g clip-path="url(#clip-' + b + ')"><rect x="140" y="142" width="66" height="66" fill="url(#tail-' + b + ')"/>' +
+        '<path d="M150 158 C 168 154 184 164 198 156 L198 168 C 182 174 166 166 148 172 Z" fill="#9A3412" opacity=".8"/>' +
+        '<path d="M150 180 C 168 176 184 186 198 178 L198 190 C 182 196 166 188 148 194 Z" fill="#9A3412" opacity=".8"/>' +
+      '</g>' +
+      '<ellipse cx="74" cy="52" rx="17" ry="16" fill="#9A3412"/><ellipse cx="146" cy="52" rx="17" ry="16" fill="#9A3412"/>' +
+      '<ellipse cx="74" cy="53" rx="9" ry="8" fill="#FFF7ED"/><ellipse cx="146" cy="53" rx="9" ry="8" fill="#FFF7ED"/>' +
+      '<ellipse cx="73" cy="150" rx="10" ry="14" fill="#7C2D12" transform="rotate(-18 73 150)"/>' +
+      '<ellipse cx="147" cy="150" rx="10" ry="14" fill="#7C2D12" transform="rotate(18 147 150)"/>' +
+      '<ellipse cx="92" cy="180" rx="14" ry="8" fill="#7C2D12"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#7C2D12"/>' +
+      '<ellipse cx="110" cy="154" rx="40" ry="33" fill="url(#body-' + b + ')"/>' +
+      '<ellipse cx="110" cy="160" rx="25" ry="23" fill="#FFEDD5"/>' +
+      '<ellipse cx="110" cy="88" rx="50" ry="43" fill="url(#body-' + b + ')"/>' +
+      '<ellipse cx="88" cy="86" rx="17" ry="14" fill="#FFF7ED"/><ellipse cx="132" cy="86" rx="17" ry="14" fill="#FFF7ED"/>' +
+      '<ellipse cx="110" cy="104" rx="20" ry="13" fill="#FFF7ED"/>' +
+      '<ellipse cx="70" cy="102" rx="9" ry="6" fill="#FFF7ED"/><ellipse cx="150" cy="102" rx="9" ry="6" fill="#FFF7ED"/>' +
+      '<ellipse cx="68" cy="104" rx="7" ry="4" fill="#FB7185" opacity=".3"/><ellipse cx="152" cy="104" rx="7" ry="4" fill="#FB7185" opacity=".3"/>' +
+      '<ellipse cx="92" cy="88" rx="6" ry="6.6" fill="#1F2937"/><ellipse cx="128" cy="88" rx="6" ry="6.6" fill="#1F2937"/>' +
+      '<circle cx="94.2" cy="85.4" r="2.1" fill="#fff"/><circle cx="130.2" cy="85.4" r="2.1" fill="#fff"/>' +
+      '<circle cx="89.8" cy="91" r="1" fill="#fff" opacity=".8"/><circle cx="125.8" cy="91" r="1" fill="#fff" opacity=".8"/>' +
+      '<path d="M106 100 q4 -3 8 0 q-1 5 -4 6 q-3 -1 -4 -6 z" fill="#431407"/>' +
+      '<path d="M110 109 v3 M110 112 q-4 5 -8 2 M110 112 q4 5 8 2" stroke="#7C2D12" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+      petAccessories(level);
+  }
+
+  function petSVG(type, level, uid) {
+    const safe = String(uid).replace(/[^a-zA-Z0-9-]/g, '');
+    let inner;
+    if (type === 'arctic_fox') inner = foxSVG(level, safe);
+    else if (type === 'red_panda') inner = pandaSVG(level, safe);
+    else inner = axolotlSVG(level, safe);
+    return '<svg viewBox="0 0 220 220" class="h-full w-full" role="img" aria-label="' + PETS[type].name + '">' + inner + '</svg>';
+  }
+
+  function paintPetMinis() {
+    document.querySelectorAll('[data-pet-mini]').forEach((el) => {
+      el.innerHTML = petSVG(el.dataset.petMini, 1, el.dataset.uid || el.dataset.petMini);
+    });
+  }
+
+  function recalc() {
+    let income = 0, expense = 0, daily = 0;
+    const today = dayKey(new Date());
+    appState.transactions.forEach((t) => {
+      if (t.type === 'income') income += t.amount;
+      else {
+        expense += t.amount;
+        if (dayKey(t.date) === today) daily += t.amount;
+      }
+    });
+    appState.income = income;
+    appState.expense = expense;
+    appState.balance = income - expense;
+    appState.dailySpent = daily;
+    appState.streak = computeStreak();
+  }
+
+  function computeStreak() {
+    const days = Array.from(new Set(appState.transactions.map((t) => dayKey(t.date)))).sort().reverse();
+    if (!days.length) return 0;
+    const today = dayKey(new Date());
+    const yesterday = dayKey(new Date(Date.now() - 86400000));
+    if (days[0] !== today && days[0] !== yesterday) return 0;
+    let streak = 1;
+    let cursor = days[0];
+    for (let i = 1; i < days.length; i++) {
+      const prev = new Date(cursor + 'T12:00:00');
+      prev.setDate(prev.getDate() - 1);
+      if (days[i] === dayKey(prev)) { streak += 1; cursor = days[i]; } else break;
+    }
+    return streak;
+  }
+
+  function moodState() {
+    const spent = appState.dailySpent;
+    const limit = appState.dailyLimit || 1;
+    if (!appState.transactions.length) {
+      return { text: 'Status: Menunggu Catatan Pertama', icon: 'sparkles', cls: 'border-slate-200 bg-white/90 text-slate-600', iconCls: 'text-slate-400' };
+    }
+    if (spent >= limit) {
+      return { text: 'Status: Cemas Batas Terlewati', icon: 'shield-alert', cls: 'border-red-200 bg-red-50 text-red-700', iconCls: 'text-red-500' };
+    }
+    if (spent >= limit * 0.75) {
+      return { text: 'Status: Waspada Batas Harian', icon: 'alert-triangle', cls: 'border-amber-200 bg-amber-50 text-amber-700', iconCls: 'text-amber-500' };
+    }
+    return { text: 'Status: Senang & Tenang', icon: 'heart-pulse', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700', iconCls: 'text-emerald-500' };
+  }
+
+  let petSignature = '';
+  function renderPet() {
+    const signature = appState.petType + '-' + appState.level;
+    if (signature !== petSignature) {
+      $('pet-visual-container').innerHTML = petSVG(appState.petType, appState.level, 'main');
+      petSignature = signature;
+    }
+    const mood = moodState();
+    $('pet-mood-badge').className = 'relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur ' + mood.cls;
+    $('pet-mood-badge').innerHTML = '<i data-lucide="' + mood.icon + '" class="h-3.5 w-3.5 ' + mood.iconCls + '"></i><span>' + mood.text + '</span>';
+    $('pet-level-badge').textContent = 'Level ' + appState.level + ' • ' + levelName(appState.level);
+    $('pet-display-name').textContent = appState.petName || PETS[appState.petType].defaultName;
+    $('pet-exp-text').textContent = appState.exp + ' / 100 EXP';
+    $('pet-exp-bar').style.width = Math.min(100, appState.exp) + '%';
+    $('nav-streak').textContent = appState.streak + ' Hari';
+    $('nav-friend-count').textContent = 'Teman (' + appState.friends.length + ')';
+  }
+
+  function renderFinance() {
+    $('total-balance').textContent = rupiah(appState.balance);
+    $('total-balance').classList.toggle('text-red-600', appState.balance < 0);
+    $('total-balance').classList.toggle('text-slate-900', appState.balance >= 0);
+    $('total-income').textContent = rupiah(appState.income);
+    $('total-expense').textContent = rupiah(appState.expense);
+    $('today-label').textContent = todayFmt.format(new Date());
+
+    const limit = appState.dailyLimit || 1;
+    const pctRaw = (appState.dailySpent / limit) * 100;
+    const pct = Math.min(100, Math.max(0, pctRaw));
+    $('daily-limit-text').textContent = rupiah(appState.dailySpent) + ' / ' + rupiah(appState.dailyLimit);
+    const bar = $('daily-limit-bar');
+    bar.style.width = pct + '%';
+    bar.className = 'h-full rounded-full transition-all duration-500 ' + (pctRaw >= 100 ? 'bg-red-500' : pctRaw >= 75 ? 'bg-amber-500' : 'bg-emerald-500');
+    const status = $('daily-limit-status');
+    if (appState.dailySpent === 0) {
+      status.textContent = 'Belum ada pengeluaran hari ini. Batas harian ' + rupiah(appState.dailyLimit) + '.';
+      status.className = 'text-xs leading-relaxed text-slate-500';
+    } else if (pctRaw >= 100) {
+      status.textContent = 'Batas harian terlampaui ' + rupiah(appState.dailySpent - appState.dailyLimit) + '. Kurangi pengeluaran berikutnya.';
+      status.className = 'text-xs font-medium leading-relaxed text-red-600';
+    } else if (pctRaw >= 75) {
+      status.textContent = Math.round(pctRaw) + '% batas harian terpakai. Sisa ' + rupiah(appState.dailyLimit - appState.dailySpent) + '.';
+      status.className = 'text-xs font-medium leading-relaxed text-amber-600';
+    } else {
+      status.textContent = 'Masih aman. ' + Math.round(pctRaw) + '% batas hari ini terpakai, sisa ' + rupiah(appState.dailyLimit - appState.dailySpent) + '.';
+      status.className = 'text-xs leading-relaxed text-slate-500';
+    }
+  }
+
+  function txDateLabel(iso) {
+    const d = new Date(iso);
+    const key = dayKey(d);
+    const today = dayKey(new Date());
+    const yesterday = dayKey(new Date(Date.now() - 86400000));
+    if (key === today) return { main: 'Hari ini', sub: timeFmt.format(d) };
+    if (key === yesterday) return { main: 'Kemarin', sub: timeFmt.format(d) };
+    return { main: dateFmt.format(d), sub: timeFmt.format(d) };
+  }
+
+  function visibleTransactions() {
+    const q = $('tx-search').value.trim().toLowerCase();
+    const filter = $('tx-filter').value;
+    return appState.transactions
+      .filter((t) => filter === 'all' || t.type === filter)
+      .filter((t) => !q || t.desc.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+
+  function renderTable() {
+    const list = visibleTransactions();
+    const q = $('tx-search').value.trim();
+    const filter = $('tx-filter').value;
+    const badge = $('tx-count-badge');
+    badge.textContent = (q || filter !== 'all') ? list.length + ' hasil' : appState.transactions.length + ' Catatan';
+
+    const body = $('tx-table-body');
+    const wrap = $('tx-table-wrap');
+    const empty = $('tx-empty-state');
+
+    if (!list.length) {
+      wrap.classList.add('hidden');
+      empty.classList.remove('hidden');
+      if (!appState.transactions.length) {
+        $('tx-empty-title').textContent = 'Belum Ada Riwayat Transaksi';
+        $('tx-empty-copy').textContent = 'Mulai catat pemasukan atau pengeluaran pertamamu di formulir atas untuk merawat Chibi.';
+      } else {
+        $('tx-empty-title').textContent = 'Transaksi Tidak Ditemukan';
+        $('tx-empty-copy').textContent = 'Tidak ada catatan yang cocok dengan pencarian atau filter saat ini. Coba kata kunci lain.';
+      }
+      return;
+    }
+
+    empty.classList.add('hidden');
+    wrap.classList.remove('hidden');
+    body.innerHTML = list.map((t) => {
+      const d = txDateLabel(t.date);
+      const cat = CATEGORY_STYLES[t.category] || CATEGORY_STYLES['Uang Saku'];
+      const inc = t.type === 'income';
+      return '<tr class="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70">' +
+        '<td class="whitespace-nowrap px-5 py-3.5"><p class="text-xs font-semibold text-slate-700">' + d.main + '</p><p class="text-[11px] text-slate-400 tabular-nums">' + d.sub + '</p></td>' +
+        '<td class="px-3 py-3.5"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ' + cat + '">' + escapeHtml(t.category) + '</span></td>' +
+        '<td class="max-w-[240px] truncate px-3 py-3.5 text-slate-700" title="' + escapeHtml(t.desc) + '">' + escapeHtml(t.desc) + '</td>' +
+        '<td class="whitespace-nowrap px-3 py-3.5 text-right font-bold tabular-nums ' + (inc ? 'text-emerald-600' : 'text-red-600') + '">' + (inc ? '+' : '−') + rupiah(t.amount) + '</td>' +
+        '<td class="px-5 py-3.5 text-center"><button type="button" class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600" data-del="' + t.id + '" aria-label="Hapus transaksi ' + escapeHtml(t.desc) + '"><i data-lucide="trash-2" class="h-4 w-4"></i></button></td>' +
+        '</tr>';
+    }).join('');
+    paintIcons();
+  }
+
+  function avatarMarkup(sizeClass, fontSizeClass) {
+    if (appState.user.avatarUrl) {
+      return '<img src="' + appState.user.avatarUrl + '" alt="" class="h-full w-full object-cover">';
+    }
+    return '<span class="' + fontSizeClass + '">' + escapeHtml(initials(appState.user.name)) + '</span>';
+  }
+
+  function syncIdentity() {
+    $('nav-username').textContent = appState.user.name || 'Pengguna Baru';
+    $('nav-avatar').innerHTML = avatarMarkup('h-8 w-8', 'text-xs');
+    $('menu-username').textContent = '@' + (appState.user.username || 'penggunabaru');
+    $('account-avatar-preview').innerHTML = avatarMarkup('h-20 w-20', 'text-2xl');
+  }
+
+  function render() {
+    recalc();
+    renderPet();
+    renderFinance();
+    renderTable();
+    syncIdentity();
+    paintIcons();
+  }
+
+  function toast(title, message, tone) {
+    const tones = {
+      emerald: { bar: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-600', icon: 'check' },
+      red: { bar: 'bg-red-500', chip: 'bg-red-50 text-red-600', icon: 'alert-triangle' },
+      amber: { bar: 'bg-amber-500', chip: 'bg-amber-50 text-amber-600', icon: 'sparkles' },
+      indigo: { bar: 'bg-indigo-500', chip: 'bg-indigo-50 text-indigo-600', icon: 'users' },
+      slate: { bar: 'bg-slate-400', chip: 'bg-slate-100 text-slate-500', icon: 'trash-2' }
+    };
+    const t = tones[tone] || tones.emerald;
+    const el = document.createElement('div');
+    el.className = 'toast-in pointer-events-auto relative overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 pr-4 shadow-lg';
+    el.innerHTML = '<div class="flex items-start gap-3">' +
+      '<span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg ' + t.chip + '"><i data-lucide="' + t.icon + '" class="h-4 w-4"></i></span>' +
+      '<div class="min-w-0"><p class="text-[13px] font-bold leading-snug text-slate-900">' + escapeHtml(title) + '</p>' +
+      '<p class="mt-0.5 text-xs leading-relaxed text-slate-500">' + escapeHtml(message) + '</p></div></div>' +
+      '<span class="absolute inset-y-0 left-0 w-0.5 ' + t.bar + '"></span>';
+    $('toast-container').appendChild(el);
+    paintIcons();
+    window.setTimeout(() => {
+      el.style.transition = 'opacity .2s ease, transform .2s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(6px)';
+      window.setTimeout(() => el.remove(), 220);
+    }, 4000);
+  }
+
+  function setAuthMode(mode) {
+    const isLogin = mode === 'login';
+    $('login-panel').classList.toggle('hidden', !isLogin);
+    $('form-register').classList.toggle('hidden', isLogin);
+    $('tab-login').classList.toggle('is-active', isLogin);
+    $('tab-register').classList.toggle('is-active', !isLogin);
+    $('tab-login').setAttribute('aria-selected', String(isLogin));
+    $('tab-register').setAttribute('aria-selected', String(!isLogin));
+  }
+
+  function resetState() {
+    appState.user = { name: '', username: '', email: '', avatarUrl: null };
+    appState.balance = 0; appState.income = 0; appState.expense = 0; appState.dailySpent = 0;
+    appState.dailyLimit = 50000; appState.exp = 0; appState.level = 1; appState.streak = 0;
+    appState.petType = 'axolotl'; appState.petName = 'Axie';
+    appState.transactions = []; appState.friends = [];
+    petSignature = '';
+    $('tx-form').reset();
+    $('tx-filter').value = 'all';
+    $('tx-search').value = '';
+  }
+
+  function enterDashboard(account) {
+    resetState();
+    appState.user = { name: account.name, username: account.username, email: account.email || '', avatarUrl: null };
+    appState.petType = account.petType || 'axolotl';
+    appState.petName = account.petName || PETS[appState.petType].defaultName;
+    appState.dailyLimit = Math.max(1000, Number(account.dailyLimit) || 50000);
+    $('pet-limit-input').value = appState.dailyLimit;
+    $('auth-view').classList.add('hidden');
+    $('dashboard-view').classList.remove('hidden');
+    setAuthMode('login');
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function leaveDashboard() {
+    $('dashboard-view').classList.add('hidden');
+    $('auth-view').classList.remove('hidden');
+    $('profile-menu').classList.add('hidden');
+    resetState();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openModal(id) {
+    closeModal();
+    const modal = $(id);
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(() => {
+      const focusable = modal.querySelector('input:not([type="hidden"]), select, button');
+      if (focusable) focusable.focus({ preventScroll: true });
+    }, 70);
+    paintIcons();
+  }
+
+  function closeModal() {
+    document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
+    document.body.style.overflow = '';
+  }
+
+  function setPetSelection(group, type) {
+    document.querySelectorAll('[data-pet-group="' + group + '"] [data-pet-option]').forEach((label) => {
+      const input = label.querySelector('input');
+      const on = input.value === type;
+      input.checked = on;
+      label.classList.toggle('is-selected', on);
+    });
+  }
+
+  function updateModalPreview(type) {
+    $('modal-pet-preview').innerHTML = petSVG(type, appState.level, 'preview');
+  }
+
+  function openPetSettings() {
+    $('pet-name-input').value = appState.petName;
+    $('pet-limit-input').value = appState.dailyLimit;
+    setPetSelection('settings', appState.petType);
+    updateModalPreview(appState.petType);
+    openModal('modal-pet-settings');
+  }
+
+  function renderFriends() {
+    const wrap = $('friends-list-container');
+    $('friends-count-badge').textContent = appState.friends.length + ' teman';
+    if (!appState.friends.length) {
+      wrap.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-9 text-center">' +
+        '<span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-slate-400 ring-1 ring-slate-200"><i data-lucide="user-plus" class="h-5 w-5"></i></span>' +
+        '<h4 class="mt-3 text-sm font-bold text-slate-800">Belum Ada Teman Terhubung</h4>' +
+        '<p class="mx-auto mt-1 max-w-[17rem] text-xs leading-relaxed text-slate-500">Tambahkan username temanmu untuk membandingkan level Chibi dan streak harian.</p></div>';
+      paintIcons();
+      return;
+    }
+    const sorted = appState.friends.slice().sort((a, b) => (b.level - a.level) || (b.exp - a.exp) || (b.streak - a.streak));
+    const rankCls = (i) => i === 0 ? 'bg-amber-100 text-amber-700' : i === 1 ? 'bg-slate-200 text-slate-600' : i === 2 ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-500';
+    wrap.innerHTML = '<ul class="space-y-2">' + sorted.map((f, i) =>
+      '<li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white px-3 py-2.5">' +
+      '<span class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold ' + rankCls(i) + '">' + (i + 1) + '</span>' +
+      '<span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-600 text-xs font-bold text-white">' + escapeHtml(initials(f.name)) + '</span>' +
+      '<div class="min-w-0 flex-1"><p class="truncate text-[13px] font-semibold text-slate-800">' + escapeHtml(f.name) + ' <span class="text-[11px] font-medium text-slate-400">@' + escapeHtml(f.username) + '</span></p>' +
+      '<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-medium text-slate-500"><span>Level ' + f.level + '</span><span class="h-1 w-1 rounded-full bg-slate-300"></span><span>' + f.exp + ' EXP</span><span class="h-1 w-1 rounded-full bg-slate-300"></span><span>' + f.streak + ' hari streak</span></div>' +
+      '<div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-500" style="width:' + Math.min(100, f.exp) + '%"></div></div></div>' +
+      '</li>').join('') + '</ul>';
+    paintIcons();
+  }
+
+  function openAccount() {
+    $('account-name').value = appState.user.name;
+    $('account-username').value = appState.user.username;
+    $('account-password').value = '';
+    $('account-password-confirm').value = '';
+    $('password-error').classList.add('hidden');
+    syncIdentity();
+    openModal('modal-account');
+  }
+
+  function bindPasswordToggle(buttonId, inputId) {
+    const btn = $(buttonId);
+    const input = $(inputId);
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+      btn.innerHTML = '<i data-lucide="' + (show ? 'eye-off' : 'eye') + '" class="h-4 w-4"></i>';
+      paintIcons();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    paintPetMinis();
+    paintIcons();
+    $('today-label').textContent = todayFmt.format(new Date());
+
+    $('tab-login').addEventListener('click', () => setAuthMode('login'));
+    $('tab-register').addEventListener('click', () => setAuthMode('register'));
+    bindPasswordToggle('toggle-login-password', 'login-password');
+    bindPasswordToggle('toggle-reg-password', 'reg-password');
+    $('forgot-password').addEventListener('click', () => {
+      $('reset-password-email').value = '';
+      $('reset-password-status').classList.add('hidden');
+      $('reset-password-status').textContent = '';
+      openModal('modal-reset-password');
+    });
+    $('reset-password-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const status = $('reset-password-status');
+      status.textContent = 'Permintaan belum dikirim. Fitur reset password memerlukan layanan autentikasi dan email yang belum terhubung pada prototipe ini.';
+      status.classList.remove('hidden');
+    });
+
+    document.querySelectorAll('[data-pet-option]').forEach((label) => {
+      label.querySelector('input').addEventListener('change', (e) => {
+        if (!e.target.checked) return;
+        const group = label.closest('[data-pet-group]');
+        group.querySelectorAll('[data-pet-option]').forEach((other) => other.classList.toggle('is-selected', other === label));
+        if (group.dataset.petGroup === 'settings') updateModalPreview(e.target.value);
+      });
+    });
+
+    $('form-login').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = $('login-identity').value.trim();
+      if (!raw) return;
+      const local = raw.includes('@') && raw.indexOf('@') > 0 ? raw.split('@')[0] : raw.replace(/^@/, '');
+      const username = local.replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase() || 'pengguna';
+      const display = username.replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      // TODO: SUPABASE AUTH — ganti simulasi ini dengan signInWithPassword / getUser.
+      enterDashboard({
+        name: display,
+        username: username,
+        email: raw.includes('@') ? raw : '',
+        petType: 'axolotl',
+        petName: 'Axie',
+        dailyLimit: 50000
+      });
+      toast('Berhasil masuk', 'Selamat datang, ' + display + '. Dashboard baru siap diisi.', 'emerald');
+    });
+
+    $('demo-login').addEventListener('click', () => {
+      enterDashboard({
+        name: 'Pengguna Baru',
+        username: 'penggunabaru',
+        email: '',
+        petType: 'axolotl',
+        petName: 'Axie',
+        dailyLimit: 50000
+      });
+      toast('Mode demo aktif', 'Kamu masuk ke akun baru dengan dashboard kosong.', 'indigo');
+    });
+
+    $('form-register').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('reg-name').value.trim();
+      const username = normalizeUsername($('reg-username').value);
+      const email = $('reg-email').value.trim();
+      const petType = (document.querySelector('input[name="reg-pet"]:checked') || {}).value || 'axolotl';
+      const limit = Math.max(1000, Number($('reg-limit').value) || 50000);
+      if (!name || !username) {
+        toast('Data belum lengkap', 'Nama lengkap dan username wajib diisi.', 'red');
+        return;
+      }
+      if (!isValidUsername(username)) {
+        toast('Username tidak valid', 'Gunakan 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.', 'red');
+        return;
+      }
+      // TODO: SUPABASE AUTH — daftarkan akun (signUp) lalu simpan profil ke tabel users.
+      enterDashboard({
+        name: name,
+        username: username,
+        email: email,
+        petType: petType,
+        petName: PETS[petType].defaultName,
+        dailyLimit: limit
+      });
+      toast('Akun dibuat', 'Halo ' + name + ', ' + appState.petName + ' menunggu catatan pertamamu.', 'emerald');
+    });
+
+    $('btn-profile').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = $('profile-menu');
+      menu.classList.toggle('hidden');
+      $('btn-profile').setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#profile-wrap')) {
+        $('profile-menu').classList.add('hidden');
+        $('btn-profile').setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        $('profile-menu').classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.modal').forEach((modal) => {
+      modal.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]')) closeModal();
+      });
+    });
+
+    $('btn-open-pet').addEventListener('click', openPetSettings);
+    $('btn-open-friends').addEventListener('click', () => {
+      renderFriends();
+      openModal('modal-friends');
+    });
+    $('btn-open-account').addEventListener('click', () => {
+      $('profile-menu').classList.add('hidden');
+      openAccount();
+    });
+    $('btn-logout').addEventListener('click', () => {
+      // TODO: SUPABASE AUTH — panggil supabase.auth.signOut() di sini.
+      leaveDashboard();
+      toast('Kamu sudah keluar', 'Sesi demo dihentikan dan data sesi dibersihkan.', 'slate');
+    });
+
+    $('pet-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('pet-name-input').value.trim();
+      const variant = (document.querySelector('input[name="pet-variant"]:checked') || {}).value || appState.petType;
+      const limit = Math.max(1000, Number($('pet-limit-input').value) || 50000);
+      if (!name) {
+        toast('Nama pet kosong', 'Beri nama partner Chibi kamu sebelum menyimpan.', 'red');
+        return;
+      }
+      // TODO: SUPABASE DATABASE — update kolom pet_name, pet_type, daily_limit pada profil user.
+      const typeChanged = variant !== appState.petType;
+      appState.petName = name;
+      appState.petType = variant;
+      appState.dailyLimit = limit;
+      petSignature = '';
+      closeModal();
+      render();
+      toast('Pengaturan tersimpan', 'Partner Chibi dan batas harian diperbarui' + (typeChanged ? ' ke ' + PETS[variant].name + '.' : '.'), 'emerald');
+    });
+
+    $('friend-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = $('friend-username').value.trim();
+      const username = normalizeUsername(raw);
+      if (!username) {
+        toast('Username tidak valid', 'Masukkan username teman, contoh @rina.', 'red');
+        return;
+      }
+      if (!isValidUsername(username)) {
+        toast('Username tidak valid', 'Username harus 3–30 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.', 'red');
+        return;
+      }
+      if (username === appState.user.username.toLowerCase()) {
+        toast('Itu username kamu', 'Gunakan username milik temanmu, bukan akun sendiri.', 'red');
+        return;
+      }
+      if (appState.friends.some((f) => f.username === username)) {
+        toast('Sudah terhubung', '@' + username + ' sudah ada di papan peringkatmu.', 'amber');
+        return;
+      }
+      // TODO: SUPABASE DATABASE — insert ke tabel friendships lalu ambil profil teman.
+      appState.friends.push({
+        id: String(Date.now()),
+        name: username.replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        username: username,
+        level: 1,
+        exp: 0,
+        streak: 0
+      });
+      $('friend-form').reset();
+      renderFriends();
+      render();
+      toast('Teman ditambahkan', '@' + username + ' masuk ke papan peringkat. Data tampil setelah sinkronisasi.', 'indigo');
+    });
+
+    $('tx-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const desc = $('tx-desc').value.trim();
+      const amount = Number($('tx-amount').value);
+      const type = $('tx-type').value;
+      const category = $('tx-category').value;
+      if (!desc || !Number.isSafeInteger(amount) || amount <= 0) {
+        toast('Catatan belum valid', 'Isi keterangan dan nominal berupa bilangan bulat lebih dari 0.', 'red');
+        return;
+      }
+      // TODO: SUPABASE DATABASE — insert transaksi, lalu panggil RPC update saldo/exp/streak.
+      appState.transactions.push({
+        id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
+        desc: desc,
+        amount: amount,
+        type: type,
+        category: category,
+        date: new Date().toISOString()
+      });
+
+      const beforeLevel = appState.level;
+      const beforeSpent = appState.dailySpent;
+      appState.exp += 20;
+      while (appState.exp >= 100) {
+        appState.exp -= 100;
+        appState.level += 1;
+      }
+      $('tx-form').reset();
+      render();
+
+      toast('Transaksi tersimpan', '+20 EXP untuk ' + appState.petName + ' • ' + rupiah(amount) + '.', 'emerald');
+      if (appState.level > beforeLevel) {
+        toast('Evolusi baru!', appState.petName + ' naik ke Level ' + appState.level + ' • ' + levelName(appState.level) + '.', 'amber');
+      }
+      if (type === 'expense') {
+        const limit = appState.dailyLimit || 1;
+        if (appState.dailySpent >= limit && beforeSpent < limit) {
+          toast('Batas harian terlampaui', 'Pengeluaran hari ini melewati batas ' + rupiah(appState.dailyLimit) + '.', 'red');
+        } else if (appState.dailySpent >= limit * 0.75 && beforeSpent < limit * 0.75) {
+          toast('Hampir menyentuh batas', 'Sudah 75% batas harian terpakai. Sisa ' + rupiah(Math.max(0, limit - appState.dailySpent)) + '.', 'amber');
+        }
+      }
+    });
+
+    $('tx-table-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del]');
+      if (!btn) return;
+      // TODO: SUPABASE DATABASE — hapus baris transaksi berdasarkan id lalu sinkronkan ulang total.
+      appState.transactions = appState.transactions.filter((t) => t.id !== btn.dataset.del);
+      render();
+      toast('Transaksi dihapus', 'Saldo dan ringkasan sudah dihitung ulang.', 'slate');
+    });
+
+    $('tx-search').addEventListener('input', renderTable);
+    $('tx-filter').addEventListener('change', renderTable);
+
+    $('avatar-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        toast('Format tidak didukung', 'Pilih berkas gambar JPG, PNG, atau WebP.', 'red');
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        toast('Foto terlalu besar', 'Ukuran maksimal foto profil adalah 2 MB.', 'red');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.user.avatarUrl = String(reader.result);
+        syncIdentity();
+        toast('Foto profil diperbarui', 'Avatar baru langsung diterapkan di navbar.', 'emerald');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    $('remove-avatar').addEventListener('click', () => {
+      appState.user.avatarUrl = null;
+      syncIdentity();
+      toast('Foto dihapus', 'Avatar kembali memakai inisial nama kamu.', 'slate');
+    });
+
+    $('account-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('account-name').value.trim();
+      const username = normalizeUsername($('account-username').value);
+      const pass = $('account-password').value;
+      const confirm = $('account-password-confirm').value;
+      const err = $('password-error');
+      err.classList.add('hidden');
+      if (!name || !username) {
+        toast('Nama belum lengkap', 'Nama lengkap dan username tidak boleh kosong.', 'red');
+        return;
+      }
+      if (!isValidUsername(username)) {
+        toast('Username tidak valid', 'Gunakan 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.', 'red');
+        return;
+      }
+      if (pass || confirm) {
+        if (pass.length < 6) {
+          err.textContent = 'Password baru minimal 6 karakter.';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (pass !== confirm) {
+          err.textContent = 'Konfirmasi password belum cocok.';
+          err.classList.remove('hidden');
+          return;
+        }
+      }
+      // TODO: SUPABASE DATABASE — update profil user dan panggil auth.updateUser untuk password.
+      appState.user.name = name;
+      appState.user.username = username;
+      closeModal();
+      render();
+      toast('Profil diperbarui', 'Perubahan akun berhasil disimpan.', 'emerald');
+    });
+    ['account-password', 'account-password-confirm'].forEach((id) => {
+      $(id).addEventListener('input', () => $('password-error').classList.add('hidden'));
+    });
+  });
+</script>
+</body>
+</html>
