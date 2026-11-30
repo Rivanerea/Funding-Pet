@@ -145,6 +145,17 @@
     animation:drift 7s ease-in-out infinite;
   }
   .pet-float{ animation:floaty 5s ease-in-out infinite; }
+  #pet-visual-container.pet-mood-safe{ animation:pet-hop 1.15s ease-in-out infinite; }
+  #pet-visual-container.pet-mood-warning{ animation:pet-shiver .38s linear infinite; }
+  #pet-visual-container.pet-mood-over{ animation:pet-dizzy 2.2s ease-in-out infinite; }
+  @keyframes pet-hop{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-10px) scale(1.025); } }
+  @keyframes pet-shiver{ 0%,100%{ transform:translateX(0) rotate(0); } 25%{ transform:translateX(-2px) rotate(-1.5deg); } 75%{ transform:translateX(2px) rotate(1.5deg); } }
+  @keyframes pet-dizzy{ 0%,100%{ transform:rotate(0) scale(1); } 35%{ transform:rotate(-5deg) scale(.97); } 70%{ transform:rotate(5deg) scale(.97); } }
+  .pet-speech::after{
+    content:""; position:absolute; left:50%; bottom:-6px; width:12px; height:12px;
+    transform:translateX(-50%) rotate(45deg); background:#fff;
+    border-right:1px solid #E2E8F0; border-bottom:1px solid #E2E8F0;
+  }
   .pet-option{
     position:relative; display:block; text-align:center; cursor:pointer;
     border:1.5px solid var(--border); background:#fff; border-radius:14px;
@@ -155,6 +166,8 @@
     border-color:var(--accent); background:#ECFDF5;
     box-shadow:0 0 0 3px rgba(16,185,129,.12);
   }
+  .pet-option.is-locked{ cursor:not-allowed; background:#F8FAFC; }
+  .pet-option.is-locked [data-pet-mini]{ filter:grayscale(.55); opacity:.72; }
   .pet-option .check{ opacity:0; transition:opacity .16s ease; }
   .pet-option.is-selected .check{ opacity:1; }
   .pet-option:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
@@ -255,7 +268,7 @@
             <span class="text-xs font-semibold text-slate-600">Pilih Partner Chibi</span>
             <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Evolusi</span>
           </div>
-          <div class="mt-2 grid grid-cols-3 gap-2" data-pet-group="register">
+          <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" data-pet-group="register">
             <label class="pet-option is-selected" data-pet-option="axolotl">
               <input type="radio" name="reg-pet" value="axolotl" class="sr-only" checked>
               <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
@@ -276,6 +289,14 @@
               <span class="mx-auto block h-14 w-14" data-pet-mini="red_panda" data-uid="reg-panda"></span>
               <span class="mt-1 block text-[11px] font-bold text-slate-800">Panda Merah</span>
               <span class="block text-[10px] font-medium text-slate-400">Elemen Hutan</span>
+            </label>
+            <label class="pet-option is-locked" data-pet-option="gold_dragon" aria-disabled="true">
+              <input type="radio" name="reg-pet" value="gold_dragon" class="sr-only" disabled>
+              <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+              <span class="mx-auto block h-14 w-14" data-pet-mini="gold_dragon" data-uid="reg-dragon"></span>
+              <span class="mt-1 block text-[11px] font-bold text-slate-800">Naga Emas</span>
+              <span class="block text-[10px] font-medium text-slate-400">Elemen Logam</span>
+              <span class="mt-1 flex items-center justify-center gap-1 text-[9px] font-semibold text-amber-700" data-pet-lock-hint title="Terbuka jika saldo mencapai Rp100.000 atau streak 3 hari."><i data-lucide="lock" class="h-3 w-3" aria-hidden="true"></i>Saldo Rp100.000 atau streak 3 hari</span>
             </label>
           </div>
         </div>
@@ -383,10 +404,11 @@
         </div>
         <div class="habitat relative mt-4 flex min-h-[264px] flex-1 flex-col items-center justify-center px-4 py-5">
           <div class="habitat-rings" aria-hidden="true"></div>
+          <div id="pet-speech" class="pet-speech absolute left-1/2 top-3 z-20 hidden max-w-[85%] -translate-x-1/2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-center text-xs font-semibold leading-relaxed text-slate-700 shadow-lg" role="status" aria-live="polite"></div>
           <span class="habitat-dot left-[16%] top-[24%] h-1.5 w-1.5" aria-hidden="true" style="animation-delay:-.4s"></span>
           <span class="habitat-dot right-[14%] top-[36%] h-1 w-1" aria-hidden="true" style="animation-delay:-1.8s"></span>
           <span class="habitat-dot left-[24%] bottom-[30%] h-1 w-1" aria-hidden="true" style="animation-delay:-3.1s"></span>
-          <div id="pet-visual-container" class="pet-float relative h-[188px] w-[188px]"></div>
+          <div id="pet-visual-container" class="pet-float relative h-[188px] w-[188px]" role="button" tabindex="0" aria-label="Klik untuk mendengar celetukan Partner Chibi"></div>
           <div id="pet-mood-badge" class="relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
             <i data-lucide="sparkles" class="h-3.5 w-3.5 text-slate-400" aria-hidden="true"></i>
             <span>Status: Menunggu Catatan Pertama</span>
@@ -538,7 +560,7 @@
       </div>
     </section>
 
-    <p class="pt-1 text-center text-[11px] text-slate-400">FundingPet — data prototipe ini tidak dikirim ke server mana pun.</p>
+    <p class="pt-1 text-center text-[11px] text-slate-400">Data akun dan transaksi FundingPet tersimpan di Supabase.</p>
   </main>
 </div>
 
@@ -567,7 +589,7 @@
           </label>
           <div>
             <span class="text-xs font-semibold text-slate-600">Varian Chibi</span>
-            <div class="mt-2 grid grid-cols-3 gap-2" data-pet-group="settings">
+            <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" data-pet-group="settings">
               <label class="pet-option" data-pet-option="axolotl">
                 <input type="radio" name="pet-variant" value="axolotl" class="sr-only">
                 <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
@@ -588,6 +610,14 @@
                 <span class="mx-auto block h-12 w-12" data-pet-mini="red_panda" data-uid="set-panda"></span>
                 <span class="mt-1 block text-[11px] font-bold text-slate-800">Panda Merah</span>
                 <span class="block text-[10px] font-medium text-slate-400">Elemen Hutan</span>
+              </label>
+              <label class="pet-option is-locked" data-pet-option="gold_dragon" aria-disabled="true">
+                <input type="radio" name="pet-variant" value="gold_dragon" class="sr-only" disabled>
+                <span class="check pointer-events-none absolute right-1.5 top-1.5 text-emerald-600"><i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i></span>
+                <span class="mx-auto block h-12 w-12" data-pet-mini="gold_dragon" data-uid="set-dragon"></span>
+                <span class="mt-1 block text-[11px] font-bold text-slate-800">Naga Emas</span>
+                <span class="block text-[10px] font-medium text-slate-400">Elemen Logam</span>
+                <span class="mt-1 flex items-center justify-center gap-1 text-[9px] font-semibold text-amber-700" data-pet-lock-hint title="Terbuka jika saldo mencapai Rp100.000 atau streak 3 hari."><i data-lucide="lock" class="h-3 w-3" aria-hidden="true"></i>Saldo Rp100.000 atau streak 3 hari</span>
               </label>
             </div>
           </div>
@@ -711,9 +741,11 @@
   const PETS = {
     axolotl: { name: 'Chibi Axolotl', element: 'Elemen Air', defaultName: 'Axie' },
     arctic_fox: { name: 'Chibi Rubah Salju', element: 'Elemen Es', defaultName: 'Nix' },
-    red_panda: { name: 'Chibi Panda Merah', element: 'Elemen Hutan', defaultName: 'Pandi' }
+    red_panda: { name: 'Chibi Panda Merah', element: 'Elemen Hutan', defaultName: 'Pandi' },
+    gold_dragon: { name: 'Naga Emas', element: 'Elemen Logam', defaultName: 'Aurum' }
   };
-  const LEVEL_NAMES = ['Tahap Awal', 'Tahap Berkembang', 'Tahap Tangguh', 'Tahap Agung', 'Tahap Legendaris'];
+  const LEVEL_NAMES = ['Tahap 1 Awal', 'Tahap 2 Remaja', 'Tahap 3 Evolusi Akhir'];
+  const EVOLUTION_NAMES = ['Tahap 1 Awal', 'Tahap 2 Remaja', 'Tahap 3 Evolusi Akhir'];
   const CATEGORY_STYLES = {
     'Makanan': 'border-amber-200/70 bg-amber-50 text-amber-700',
     'Transportasi': 'border-sky-200/70 bg-sky-50 text-sky-700',
@@ -754,123 +786,152 @@
     return 'M' + x + ' ' + (y - r) + ' L' + (x + k) + ' ' + (y - k) + ' L' + (x + r) + ' ' + y + ' L' + (x + k) + ' ' + (y + k) + ' L' + x + ' ' + (y + r) + ' L' + (x - k) + ' ' + (y + k) + ' L' + (x - r) + ' ' + y + ' L' + (x - k) + ' ' + (y - k) + ' Z';
   }
 
-  function petAccessories(level) {
-    let out = '';
-    if (level >= 2) {
-      out += '<path d="M78 122 C 96 134 124 134 142 122 L142 135 C 124 147 96 147 78 135 Z" fill="#10B981"/>' +
-        '<path d="M133 138 C 141 151 139 165 131 171 C 123 165 125 151 129 140 Z" fill="#059669"/>' +
-        '<path d="M83 127 C 96 136 124 136 137 127" stroke="#34D399" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>';
+  function evolutionStage(level) {
+    return level >= 3 ? 3 : level >= 2 ? 2 : 1;
+  }
+
+  function faceSVG(mood) {
+    if (mood === 'warning') {
+      return '<path d="M82 75 Q91 69 99 75 M121 75 Q129 69 138 75" stroke="#78350F" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '<ellipse cx="91" cy="86" rx="6" ry="8" fill="#1F2937"/><ellipse cx="129" cy="86" rx="6" ry="8" fill="#1F2937"/>' +
+        '<circle cx="93" cy="83" r="2" fill="#fff"/><circle cx="131" cy="83" r="2" fill="#fff"/>' +
+        '<ellipse cx="110" cy="108" rx="5" ry="7" fill="#7F1D1D"/>' +
+        '<path d="M153 69 C158 76 161 79 161 83 A5 5 0 1 1 151 83 C151 79 152 75 153 69Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>';
     }
-    if (level >= 3) {
-      out += '<path d="M94 34 L98 17 L107 26 L116 14 L125 26 L134 17 L138 34 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<circle cx="101" cy="30" r="1.9" fill="#FEF3C7"/><circle cx="116" cy="30" r="1.9" fill="#FEF3C7"/><circle cx="131" cy="30" r="1.9" fill="#FEF3C7"/>';
+    if (mood === 'over') {
+      return '<path d="M84 82 L98 96 M98 82 L84 96 M122 82 L136 96 M136 82 L122 96" stroke="#334155" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M101 111 Q110 106 119 111 Q110 119 101 111Z" fill="#7F1D1D"/>' +
+        '<path d="M158 83 C163 90 166 93 166 97 A5 5 0 1 1 156 97 C156 93 157 89 158 83Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5"/>';
     }
-    if (level >= 4) {
-      out += '<g fill="#FBBF24" opacity=".9"><path d="' + star(42, 52, 7) + '"/><path d="' + star(182, 74, 5.5) + '"/><path d="' + star(164, 30, 4.5) + '"/></g>';
-    }
-    return out;
+    return '<ellipse cx="91" cy="86" rx="6" ry="7" fill="#1F2937"/><ellipse cx="129" cy="86" rx="6" ry="7" fill="#1F2937"/>' +
+      '<circle cx="93" cy="83" r="2.3" fill="#fff"/><circle cx="131" cy="83" r="2.3" fill="#fff"/>' +
+      '<circle cx="88.5" cy="89.5" r="1" fill="#fff" opacity=".8"/><circle cx="126.5" cy="89.5" r="1" fill="#fff" opacity=".8"/>' +
+      '<path d="M101 103 Q110 112 119 103" stroke="#7C2D12" stroke-width="2.7" stroke-linecap="round" fill="none"/>';
   }
 
-  function axolotlSVG(level, uid) {
-    const b = 'ax-' + uid;
-    return '<defs>' +
-      '<linearGradient id="body-' + b + '" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFD1E8"/><stop offset="1" stop-color="#F472B6"/></linearGradient>' +
-      '<linearGradient id="tail-' + b + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBCFE8"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient>' +
-      '</defs>' +
-      '<ellipse cx="110" cy="198" rx="54" ry="8" fill="#0F172A" opacity=".07"/>' +
-      '<path d="M144 152 C 172 144 196 158 190 178 C 185 196 163 199 150 184 C 160 177 158 163 144 158 Z" fill="url(#tail-' + b + ')"/>' +
-      '<g stroke="#FB7185" stroke-width="6" stroke-linecap="round" fill="none">' +
-        '<path d="M64 66 C 48 58 40 46 38 33"/><path d="M58 84 C 42 82 30 74 24 63"/><path d="M64 102 C 48 106 36 104 26 96"/>' +
-        '<path d="M156 66 C 172 58 180 46 182 33"/><path d="M162 84 C 178 82 190 74 196 63"/><path d="M156 102 C 172 106 184 104 194 96"/>' +
-      '</g>' +
-      '<g fill="#F43F5E"><circle cx="38" cy="32" r="5"/><circle cx="23" cy="62" r="5"/><circle cx="25" cy="95" r="5"/><circle cx="182" cy="32" r="5"/><circle cx="197" cy="62" r="5"/><circle cx="195" cy="95" r="5"/></g>' +
-      '<ellipse cx="74" cy="148" rx="10" ry="14" fill="#F9A8D4" transform="rotate(-18 74 148)"/>' +
-      '<ellipse cx="146" cy="148" rx="10" ry="14" fill="#F9A8D4" transform="rotate(18 146 148)"/>' +
-      '<ellipse cx="92" cy="180" rx="14" ry="8" fill="#F9A8D4"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#F9A8D4"/>' +
-      '<ellipse cx="110" cy="152" rx="42" ry="34" fill="url(#body-' + b + ')"/>' +
-      '<ellipse cx="110" cy="159" rx="25" ry="23" fill="#FFF1F7" opacity=".92"/>' +
-      '<ellipse cx="110" cy="84" rx="53" ry="45" fill="url(#body-' + b + ')"/>' +
-      '<ellipse cx="110" cy="96" rx="38" ry="30" fill="#FBCFE8" opacity=".4"/>' +
-      '<ellipse cx="68" cy="100" rx="9" ry="5" fill="#FB7185" opacity=".38"/><ellipse cx="152" cy="100" rx="9" ry="5" fill="#FB7185" opacity=".38"/>' +
-      '<ellipse cx="91" cy="86" rx="6.4" ry="7" fill="#1F2937"/><ellipse cx="129" cy="86" rx="6.4" ry="7" fill="#1F2937"/>' +
-      '<circle cx="93.4" cy="83" r="2.2" fill="#fff"/><circle cx="131.4" cy="83" r="2.2" fill="#fff"/>' +
-      '<circle cx="88.6" cy="89.5" r="1" fill="#fff" opacity=".8"/><circle cx="126.6" cy="89.5" r="1" fill="#fff" opacity=".8"/>' +
-      '<path d="M103 101 Q110 108 117 101" stroke="#9D174D" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
-      petAccessories(level);
+  function axolotlSVG(stage, uid, mood) {
+    const id = 'ax-' + uid;
+    const tail = stage === 1
+      ? '<path d="M143 151 C174 137 201 152 194 178 C189 198 164 200 147 181 C159 172 157 160 143 156Z" fill="url(#fin-' + id + ')" stroke="#DB2777" stroke-width="2"/><path d="M151 158 Q174 166 190 158 M151 170 Q173 178 190 168" fill="none" stroke="#FFF1F7" stroke-width="3" opacity=".9"/>'
+      : stage === 2
+        ? '<g stroke="#DB2777" stroke-width="2"><path d="M144 157 C168 135 183 130 197 137 C191 154 178 165 151 168Z" fill="url(#fin-' + id + ')"/><path d="M148 166 C176 157 194 163 200 178 C184 189 166 184 147 177Z" fill="#F9A8D4"/><path d="M145 174 C165 181 174 197 164 205 C149 198 142 187 139 177Z" fill="#FDA4D4"/></g><path d="M156 156 L190 140 M154 170 L193 176 M145 178 L162 197" stroke="#FFF1F7" stroke-width="2"/>'
+        : '<g stroke="#BE185D" stroke-width="2"><path d="M143 155 C161 130 178 117 199 124 C194 147 176 161 150 166Z" fill="url(#fin-' + id + ')"/><path d="M148 164 C177 147 202 153 207 171 C189 188 165 180 147 174Z" fill="#F9A8D4"/><path d="M146 173 C169 177 183 194 171 209 C151 203 141 189 138 176Z" fill="#FDA4D4"/><path d="M151 160 C171 159 181 174 178 191 C160 187 151 178 146 169Z" fill="#FBCFE8"/></g><path d="M151 157 L193 128 M151 167 L200 168 M146 176 L167 202 M151 164 L174 185" stroke="#FFF1F7" stroke-width="2.5"/>';
+    const gills = stage === 1
+      ? '<g stroke="#FB7185" stroke-width="5" stroke-linecap="round"><path d="M65 70 Q43 59 39 40 M60 87 Q38 83 29 69 M64 103 Q43 108 32 100 M155 70 Q177 59 181 40 M160 87 Q182 83 191 69 M156 103 Q177 108 188 100"/></g><g fill="#F43F5E"><circle cx="39" cy="39" r="5"/><circle cx="28" cy="68" r="5"/><circle cx="31" cy="100" r="5"/><circle cx="181" cy="39" r="5"/><circle cx="192" cy="68" r="5"/><circle cx="189" cy="100" r="5"/></g>'
+      : stage === 2
+        ? '<g fill="#FB7185" stroke="#E11D48" stroke-width="1.5"><path d="M65 79 Q36 70 30 46 Q52 50 68 70Z"/><path d="M61 92 Q31 94 21 75 Q46 69 64 83Z"/><path d="M65 104 Q38 116 25 101 Q47 89 66 96Z"/><path d="M155 79 Q184 70 190 46 Q168 50 152 70Z"/><path d="M159 92 Q189 94 199 75 Q174 69 156 83Z"/><path d="M155 104 Q182 116 195 101 Q173 89 154 96Z"/></g><g fill="#FFE4F1"><circle cx="38" cy="52" r="3"/><circle cx="182" cy="52" r="3"/></g>'
+        : '<g fill="#F43F5E" stroke="#BE185D" stroke-width="2"><path d="M68 80 Q35 68 29 42 Q46 46 72 68Z"/><path d="M64 92 Q29 97 18 73 Q41 68 69 83Z"/><path d="M66 106 Q36 121 20 102 Q43 88 69 97Z"/><path d="M152 80 Q185 68 191 42 Q174 46 148 68Z"/><path d="M156 92 Q191 97 202 73 Q179 68 151 83Z"/><path d="M154 106 Q184 121 200 102 Q177 88 151 97Z"/></g><g fill="#FDE68A"><circle cx="35" cy="51" r="4"/><circle cx="185" cy="51" r="4"/></g>';
+    const crown = stage === 1 ? '' : stage === 2
+      ? '<path d="M87 49 L91 30 L104 42 L110 23 L117 42 L130 30 L134 51Z" fill="#FB7185" stroke="#BE185D" stroke-width="2" stroke-linejoin="round"/><circle cx="110" cy="38" r="5" fill="#67E8F9"/><path d="M91 52 Q110 60 130 52" stroke="#FFF1F7" stroke-width="4" fill="none"/>'
+      : '<path d="M78 48 L83 23 L99 38 L110 13 L121 38 L137 23 L142 49Z" fill="#F472B6" stroke="#9D174D" stroke-width="2.5" stroke-linejoin="round"/><path d="M86 46 L93 28 L103 41 L110 20 L117 41 L127 28 L134 46Z" fill="#FDE68A"/><circle cx="110" cy="35" r="6" fill="#22D3EE" stroke="#fff" stroke-width="2"/><path d="M82 51 Q110 64 138 51" stroke="#FDE68A" stroke-width="5" fill="none"/>';
+    const regalia = stage === 1 ? '' : stage === 2
+      ? '<path d="M77 128 Q110 144 143 128 L136 141 Q110 153 84 141Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="2"/><path d="M110 137 L116 148 L110 160 L104 148Z" fill="#67E8F9" stroke="#fff" stroke-width="1.5"/>'
+      : '<path d="M70 126 Q110 148 150 126 L140 146 Q110 164 80 146Z" fill="#BE185D" stroke="#FDE68A" stroke-width="2.5"/><path d="M110 139 L121 152 L110 170 L99 152Z" fill="#22D3EE" stroke="#fff" stroke-width="2"/><circle cx="110" cy="151" r="4" fill="#FDE68A"/>';
+    return '<defs><linearGradient id="body-' + id + '" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#FFE4F1"/><stop offset="1" stop-color="#EC4899"/></linearGradient><linearGradient id="fin-' + id + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FBCFE8"/><stop offset="1" stop-color="#DB2777"/></linearGradient><radialGradient id="aura-' + id + '"><stop stop-color="#67E8F9" stop-opacity=".34"/><stop offset="1" stop-color="#67E8F9" stop-opacity="0"/></radialGradient></defs>' +
+      (stage > 1 ? '<circle cx="110" cy="111" r="' + (stage === 2 ? 88 : 101) + '" fill="url(#aura-' + id + ')"/>' : '') +
+      '<ellipse cx="110" cy="198" rx="53" ry="8" fill="#0F172A" opacity=".08"/>' + tail + gills +
+      (stage === 3 ? '<g fill="#67E8F9" stroke="#0891B2" stroke-width="1.5"><circle cx="48" cy="125" r="8"/><circle cx="172" cy="127" r="7"/><circle cx="61" cy="53" r="5"/><circle cx="159" cy="52" r="5"/></g>' : '') +
+      '<ellipse cx="74" cy="151" rx="10" ry="14" fill="#F9A8D4" transform="rotate(-18 74 151)"/><ellipse cx="146" cy="151" rx="10" ry="14" fill="#F9A8D4" transform="rotate(18 146 151)"/><ellipse cx="92" cy="180" rx="14" ry="8" fill="#F9A8D4"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#F9A8D4"/>' +
+      '<ellipse cx="110" cy="153" rx="42" ry="34" fill="url(#body-' + id + ')"/><ellipse cx="110" cy="160" rx="25" ry="23" fill="#FFF1F7"/>' +
+      '<ellipse cx="110" cy="86" rx="53" ry="45" fill="url(#body-' + id + ')"/><path d="M67 105 Q110 122 153 105 Q145 139 110 139 Q75 139 67 105Z" fill="#FBCFE8" opacity=".9"/>' +
+      '<ellipse cx="68" cy="103" rx="9" ry="5" fill="#FB7185" opacity=".4"/><ellipse cx="152" cy="103" rx="9" ry="5" fill="#FB7185" opacity=".4"/>' +
+      faceSVG(mood) + regalia + crown +
+      (stage === 3 ? '<g fill="#FDE68A"><path d="' + star(51, 72, 7) + '"/><path d="' + star(169, 82, 6) + '"/><path d="' + star(110, 178, 5) + '"/></g>' : '');
   }
 
-  function foxSVG(level, uid) {
-    const b = 'fx-' + uid;
-    return '<defs>' +
-      '<linearGradient id="body-' + b + '" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE7F5"/></linearGradient>' +
-      '<linearGradient id="tail-' + b + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7DAF2"/></linearGradient>' +
-      '</defs>' +
-      '<ellipse cx="110" cy="198" rx="54" ry="8" fill="#0F172A" opacity=".07"/>' +
-      '<path d="M140 176 C 170 188 200 174 198 146 C 197 122 178 108 160 118 C 148 124 150 140 158 150 C 166 160 158 172 140 170 Z" fill="url(#tail-' + b + ')"/>' +
-      '<path d="M166 122 C 180 120 190 132 190 146 C 190 160 180 170 168 172 C 174 162 176 150 170 140 C 167 134 165 128 166 122 Z" fill="#EFF6FF"/>' +
-      '<path d="M78 52 C 74 32 70 20 66 16 C 80 16 94 26 100 38 Z" fill="url(#body-' + b + ')"/>' +
-      '<path d="M142 52 C 146 32 150 20 154 16 C 140 16 126 26 120 38 Z" fill="url(#body-' + b + ')"/>' +
-      '<path d="M79 46 C 77 33 74 25 72 22 C 82 25 89 32 93 39 Z" fill="#BFDBFE"/>' +
-      '<path d="M141 46 C 143 33 146 25 148 22 C 138 25 131 32 127 39 Z" fill="#BFDBFE"/>' +
-      '<ellipse cx="74" cy="150" rx="10" ry="14" fill="#E2E8F0" transform="rotate(-18 74 150)"/>' +
-      '<ellipse cx="146" cy="150" rx="10" ry="14" fill="#E2E8F0" transform="rotate(18 146 150)"/>' +
-      '<ellipse cx="92" cy="180" rx="14" ry="8" fill="#E2E8F0"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#E2E8F0"/>' +
-      '<ellipse cx="110" cy="154" rx="41" ry="33" fill="url(#body-' + b + ')"/>' +
-      '<ellipse cx="110" cy="161" rx="24" ry="22" fill="#FFFFFF"/>' +
-      '<ellipse cx="110" cy="124" rx="30" ry="6" fill="#DBEAFE" opacity=".55"/>' +
-      '<ellipse cx="110" cy="90" rx="51" ry="43" fill="url(#body-' + b + ')"/>' +
-      '<path d="M61 96 q-9 2 -7 11 q8 3 14 -4 z" fill="#FFFFFF"/><path d="M159 96 q9 2 7 11 q-8 3 -14 -4 z" fill="#FFFFFF"/>' +
-      '<ellipse cx="89" cy="86" rx="16" ry="13" fill="#F8FAFC" opacity=".7"/><ellipse cx="131" cy="86" rx="16" ry="13" fill="#F8FAFC" opacity=".7"/>' +
-      '<ellipse cx="110" cy="103" rx="17" ry="11" fill="#FFFFFF"/>' +
-      '<ellipse cx="68" cy="101" rx="8" ry="4.5" fill="#93C5FD" opacity=".45"/><ellipse cx="152" cy="101" rx="8" ry="4.5" fill="#93C5FD" opacity=".45"/>' +
-      '<ellipse cx="91" cy="86" rx="6.2" ry="6.8" fill="#1F2937"/><ellipse cx="129" cy="86" rx="6.2" ry="6.8" fill="#1F2937"/>' +
-      '<circle cx="93.3" cy="83.2" r="2.2" fill="#fff"/><circle cx="131.3" cy="83.2" r="2.2" fill="#fff"/>' +
-      '<circle cx="88.7" cy="89.4" r="1" fill="#fff" opacity=".8"/><circle cx="126.7" cy="89.4" r="1" fill="#fff" opacity=".8"/>' +
-      '<path d="M106 99 q4 -3 8 0 q-1 5 -4 6 q-3 -1 -4 -6 z" fill="#334155"/>' +
-      '<path d="M110 108 v3 M110 111 q-4 5 -8 2 M110 111 q4 5 8 2" stroke="#475569" stroke-width="2" stroke-linecap="round" fill="none"/>' +
-      petAccessories(level);
+  function foxSVG(stage, uid, mood) {
+    const id = 'fx-' + uid;
+    const tails = stage === 1
+      ? '<path d="M143 166 C166 142 195 143 202 160 C208 177 190 194 170 185 C159 181 151 176 143 176Z" fill="url(#tail-' + id + ')" stroke="#94A3B8" stroke-width="2"/><path d="M173 153 Q191 158 198 171 Q189 184 174 183 Q188 172 173 153Z" fill="#F8FAFC"/>'
+      : stage === 2
+        ? '<g stroke="#94A3B8" stroke-width="2"><path d="M143 162 Q161 128 188 130 Q201 142 183 160 Q165 171 143 172Z" fill="url(#tail-' + id + ')"/><path d="M145 169 Q176 149 202 160 Q210 177 188 188 Q163 186 145 177Z" fill="#E0F2FE"/><path d="M143 176 Q163 174 176 194 Q170 210 151 201 Q141 190 139 178Z" fill="#C7D2FE"/></g><path d="M157 162 Q174 148 190 137 M153 172 Q177 164 198 168 M145 181 Q159 184 165 199" fill="none" stroke="#fff" stroke-width="4"/>'
+        : '<g stroke="#64748B" stroke-width="2"><path d="M143 162 Q157 126 181 118 Q204 127 189 150 Q170 167 145 171Z" fill="url(#tail-' + id + ')"/><path d="M145 166 Q174 133 201 143 Q215 161 192 177 Q167 181 145 175Z" fill="#DBEAFE"/><path d="M145 173 Q178 154 205 171 Q212 191 185 199 Q161 192 144 180Z" fill="#C7D2FE"/><path d="M143 178 Q165 181 172 205 Q159 216 145 199 Q138 190 139 180Z" fill="#F8FAFC"/></g><g fill="#fff" stroke="#A5B4FC" stroke-width="1"><path d="' + star(178, 142, 6) + '"/><path d="' + star(193, 169, 5) + '"/><path d="' + star(163, 192, 4) + '"/></g>';
+    const crown = stage === 1 ? '' : stage === 2
+      ? '<path d="M86 50 L92 35 L102 43 L110 29 L118 43 L128 35 L134 50Z" fill="#BFDBFE" stroke="#4F46E5" stroke-width="2"/><circle cx="110" cy="42" r="4" fill="#fff"/><path d="M92 52 Q110 57 128 52" stroke="#818CF8" stroke-width="4" fill="none"/>'
+      : '<path d="M77 50 L83 25 L99 40 L110 17 L121 40 L137 25 L143 50Z" fill="#C7D2FE" stroke="#4338CA" stroke-width="2.5" stroke-linejoin="round"/><path d="M86 46 L92 31 L103 42 L110 23 L117 42 L128 31 L134 46Z" fill="#EFF6FF"/><circle cx="110" cy="36" r="6" fill="#38BDF8" stroke="#fff" stroke-width="2"/><path d="M81 52 Q110 63 139 52" stroke="#818CF8" stroke-width="5" fill="none"/>';
+    const collar = stage === 1 ? '' : stage === 2
+      ? '<path d="M78 130 Q110 146 142 130 L136 143 Q110 156 84 143Z" fill="#4F46E5" stroke="#C7D2FE" stroke-width="2"/><path d="M110 139 L117 150 L110 161 L103 150Z" fill="#67E8F9" stroke="#fff" stroke-width="1.5"/>'
+      : '<path d="M69 126 Q110 151 151 126 L141 148 Q110 166 79 148Z" fill="#3730A3" stroke="#A5B4FC" stroke-width="3"/><path d="M110 140 L123 154 L110 173 L97 154Z" fill="#38BDF8" stroke="#fff" stroke-width="2"/>';
+    return '<defs><linearGradient id="body-' + id + '" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#BFDBFE"/></linearGradient><linearGradient id="tail-' + id + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#818CF8"/></linearGradient><radialGradient id="aura-' + id + '"><stop stop-color="#818CF8" stop-opacity=".3"/><stop offset="1" stop-color="#818CF8" stop-opacity="0"/></radialGradient></defs>' +
+      (stage > 1 ? '<circle cx="110" cy="105" r="' + (stage === 2 ? 88 : 100) + '" fill="url(#aura-' + id + ')"/>' : '') +
+      '<ellipse cx="110" cy="198" rx="53" ry="8" fill="#0F172A" opacity=".08"/>' + tails +
+      '<path d="M78 64 Q69 34 66 17 Q86 22 101 49Z" fill="url(#body-' + id + ')" stroke="#94A3B8" stroke-width="2"/><path d="M142 64 Q151 34 154 17 Q134 22 119 49Z" fill="url(#body-' + id + ')" stroke="#94A3B8" stroke-width="2"/>' +
+      '<path d="M79 48 Q76 33 73 27 Q85 32 91 45Z" fill="#A5B4FC"/><path d="M141 48 Q144 33 147 27 Q135 32 129 45Z" fill="#A5B4FC"/>' +
+      (stage > 1 ? '<path d="M78 143 Q56 158 63 179 Q81 174 94 160 M142 143 Q164 158 157 179 Q139 174 126 160" fill="#DBEAFE" stroke="#818CF8" stroke-width="2"/>' : '') +
+      '<ellipse cx="74" cy="151" rx="10" ry="14" fill="#E2E8F0" transform="rotate(-18 74 151)"/><ellipse cx="146" cy="151" rx="10" ry="14" fill="#E2E8F0" transform="rotate(18 146 151)"/><ellipse cx="92" cy="180" rx="14" ry="8" fill="#E2E8F0"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#E2E8F0"/>' +
+      '<ellipse cx="110" cy="154" rx="41" ry="33" fill="url(#body-' + id + ')"/><ellipse cx="110" cy="161" rx="24" ry="22" fill="#fff"/>' +
+      '<ellipse cx="110" cy="90" rx="51" ry="43" fill="url(#body-' + id + ')"/><path d="M61 95 Q51 97 54 108 Q62 112 72 103Z" fill="#fff"/><path d="M159 95 Q169 97 166 108 Q158 112 148 103Z" fill="#fff"/>' +
+      '<path d="M88 113 Q110 125 132 113" stroke="#DBEAFE" stroke-width="5" fill="none" stroke-linecap="round"/>' + faceSVG(mood) + collar + crown +
+      (stage === 3 ? '<g fill="#E0F2FE" stroke="#818CF8"><path d="' + star(52, 77, 7) + '"/><path d="' + star(168, 87, 6) + '"/><path d="' + star(111, 178, 5) + '"/></g>' : '');
   }
 
-  function pandaSVG(level, uid) {
-    const b = 'pd-' + uid;
-    const tail = 'M146 156 C 176 146 198 162 192 184 C 186 202 162 200 150 184 Z';
-    return '<defs>' +
-      '<linearGradient id="body-' + b + '" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FDBA74"/><stop offset="1" stop-color="#EA580C"/></linearGradient>' +
-      '<linearGradient id="tail-' + b + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#C2410C"/></linearGradient>' +
-      '<clipPath id="clip-' + b + '"><path d="' + tail + '"/></clipPath>' +
-      '</defs>' +
-      '<ellipse cx="110" cy="198" rx="54" ry="8" fill="#0F172A" opacity=".07"/>' +
-      '<g clip-path="url(#clip-' + b + ')"><rect x="140" y="142" width="66" height="66" fill="url(#tail-' + b + ')"/>' +
-        '<path d="M150 158 C 168 154 184 164 198 156 L198 168 C 182 174 166 166 148 172 Z" fill="#9A3412" opacity=".8"/>' +
-        '<path d="M150 180 C 168 176 184 186 198 178 L198 190 C 182 196 166 188 148 194 Z" fill="#9A3412" opacity=".8"/>' +
-      '</g>' +
-      '<ellipse cx="74" cy="52" rx="17" ry="16" fill="#9A3412"/><ellipse cx="146" cy="52" rx="17" ry="16" fill="#9A3412"/>' +
-      '<ellipse cx="74" cy="53" rx="9" ry="8" fill="#FFF7ED"/><ellipse cx="146" cy="53" rx="9" ry="8" fill="#FFF7ED"/>' +
-      '<ellipse cx="73" cy="150" rx="10" ry="14" fill="#7C2D12" transform="rotate(-18 73 150)"/>' +
-      '<ellipse cx="147" cy="150" rx="10" ry="14" fill="#7C2D12" transform="rotate(18 147 150)"/>' +
-      '<ellipse cx="92" cy="180" rx="14" ry="8" fill="#7C2D12"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#7C2D12"/>' +
-      '<ellipse cx="110" cy="154" rx="40" ry="33" fill="url(#body-' + b + ')"/>' +
-      '<ellipse cx="110" cy="160" rx="25" ry="23" fill="#FFEDD5"/>' +
-      '<ellipse cx="110" cy="88" rx="50" ry="43" fill="url(#body-' + b + ')"/>' +
-      '<ellipse cx="88" cy="86" rx="17" ry="14" fill="#FFF7ED"/><ellipse cx="132" cy="86" rx="17" ry="14" fill="#FFF7ED"/>' +
-      '<ellipse cx="110" cy="104" rx="20" ry="13" fill="#FFF7ED"/>' +
-      '<ellipse cx="70" cy="102" rx="9" ry="6" fill="#FFF7ED"/><ellipse cx="150" cy="102" rx="9" ry="6" fill="#FFF7ED"/>' +
-      '<ellipse cx="68" cy="104" rx="7" ry="4" fill="#FB7185" opacity=".3"/><ellipse cx="152" cy="104" rx="7" ry="4" fill="#FB7185" opacity=".3"/>' +
-      '<ellipse cx="92" cy="88" rx="6" ry="6.6" fill="#1F2937"/><ellipse cx="128" cy="88" rx="6" ry="6.6" fill="#1F2937"/>' +
-      '<circle cx="94.2" cy="85.4" r="2.1" fill="#fff"/><circle cx="130.2" cy="85.4" r="2.1" fill="#fff"/>' +
-      '<circle cx="89.8" cy="91" r="1" fill="#fff" opacity=".8"/><circle cx="125.8" cy="91" r="1" fill="#fff" opacity=".8"/>' +
-      '<path d="M106 100 q4 -3 8 0 q-1 5 -4 6 q-3 -1 -4 -6 z" fill="#431407"/>' +
-      '<path d="M110 109 v3 M110 112 q-4 5 -8 2 M110 112 q4 5 8 2" stroke="#7C2D12" stroke-width="2" stroke-linecap="round" fill="none"/>' +
-      petAccessories(level);
+  function pandaSVG(stage, uid, mood) {
+    const id = 'pd-' + uid;
+    const tails = stage === 1
+      ? '<path d="M143 161 C169 145 198 157 195 179 C192 198 168 199 151 183Z" fill="#F97316" stroke="#9A3412" stroke-width="2"/><path d="M158 157 Q173 151 187 158 L190 166 Q174 160 154 168Z M151 175 Q171 180 192 172 L191 182 Q172 190 154 184Z" fill="#431407"/>'
+      : stage === 2
+        ? '<g stroke="#7C2D12" stroke-width="2"><path d="M142 160 Q156 133 179 133 Q193 143 176 163 Q160 173 144 171Z" fill="#F97316"/><path d="M146 168 Q174 150 198 160 Q205 177 184 188 Q163 187 145 177Z" fill="#EA580C"/><path d="M145 176 Q164 181 168 199 Q156 209 144 193Z" fill="#FDBA74"/></g><path d="M148 153 Q162 144 177 146 L180 153 Q161 153 147 161Z M153 168 Q173 162 194 168 L195 176 Q172 171 150 177Z M148 182 Q160 188 164 200 L158 204 Q151 195 145 186Z" fill="#431407"/>'
+        : '<g stroke="#7C2D12" stroke-width="2"><path d="M144 159 Q153 130 176 119 Q196 127 181 151 Q165 169 145 171Z" fill="#F97316"/><path d="M146 165 Q171 138 198 143 Q211 158 190 177 Q166 181 145 174Z" fill="#FB923C"/><path d="M146 173 Q177 156 202 170 Q208 190 183 199 Q162 193 144 180Z" fill="#EA580C"/></g><g fill="#431407"><path d="M148 148 Q163 132 181 131 L181 139 Q163 143 146 156Z"/><path d="M150 165 Q173 151 197 153 L199 161 Q174 161 148 174Z"/><path d="M149 179 Q172 171 196 181 L192 189 Q171 181 148 188Z"/></g>';
+    const crown = stage === 1 ? '' : stage === 2
+      ? '<path d="M87 48 Q92 31 101 40 L110 25 L119 40 Q128 31 133 48Z" fill="#22C55E" stroke="#166534" stroke-width="2"/><path d="M110 27 Q104 16 108 13 Q116 19 112 27" fill="#84CC16" stroke="#166534" stroke-width="1.5"/><circle cx="110" cy="39" r="4" fill="#FDE68A"/>'
+      : '<path d="M77 49 Q83 23 98 37 L110 12 L122 37 Q137 23 143 49Z" fill="#16A34A" stroke="#14532D" stroke-width="2.5"/><path d="M108 27 Q95 13 102 8 Q112 14 111 27 M112 27 Q124 11 130 17 Q126 27 113 31" fill="#A3E635" stroke="#166534" stroke-width="2"/><path d="M85 47 Q110 58 135 47" fill="none" stroke="#FDE68A" stroke-width="4"/><circle cx="110" cy="38" r="6" fill="#F97316" stroke="#fff" stroke-width="2"/>';
+    const gear = stage === 1 ? '' : stage === 2
+      ? '<path d="M79 130 Q110 145 141 130 L135 142 Q110 154 85 142Z" fill="#166534" stroke="#A3E635" stroke-width="2"/><path d="M110 138 L117 150 L110 162 L103 150Z" fill="#F97316" stroke="#FDE68A" stroke-width="1.5"/>'
+      : '<path d="M68 126 Q110 151 152 126 L141 149 Q110 166 79 149Z" fill="#14532D" stroke="#84CC16" stroke-width="3"/><path d="M110 139 L124 154 L110 175 L96 154Z" fill="#F97316" stroke="#FDE68A" stroke-width="2"/><path d="M110 148 L110 164" stroke="#fff" stroke-width="2"/>';
+    return '<defs><linearGradient id="body-' + id + '" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#FDBA74"/><stop offset="1" stop-color="#C2410C"/></linearGradient><radialGradient id="aura-' + id + '"><stop stop-color="#86EFAC" stop-opacity=".3"/><stop offset="1" stop-color="#86EFAC" stop-opacity="0"/></radialGradient></defs>' +
+      (stage > 1 ? '<circle cx="110" cy="108" r="' + (stage === 2 ? 88 : 101) + '" fill="url(#aura-' + id + ')"/>' : '') +
+      '<ellipse cx="110" cy="198" rx="53" ry="8" fill="#0F172A" opacity=".08"/>' + tails +
+      (stage > 1 ? '<path d="M76 145 Q53 139 49 156 L62 174 Q80 169 94 157 M144 145 Q167 139 171 156 L158 174 Q140 169 126 157" fill="#65A30D" stroke="#14532D" stroke-width="2"/><path d="M57 157 L76 162 M163 157 L144 162" stroke="#D9F99D" stroke-width="2"/>' : '') +
+      '<ellipse cx="74" cy="151" rx="10" ry="14" fill="#7C2D12" transform="rotate(-18 74 151)"/><ellipse cx="146" cy="151" rx="10" ry="14" fill="#7C2D12" transform="rotate(18 146 151)"/><ellipse cx="92" cy="180" rx="14" ry="8" fill="#7C2D12"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#7C2D12"/>' +
+      '<ellipse cx="110" cy="154" rx="40" ry="33" fill="url(#body-' + id + ')"/><ellipse cx="110" cy="160" rx="25" ry="23" fill="#FFEDD5"/>' +
+      '<ellipse cx="110" cy="88" rx="50" ry="43" fill="url(#body-' + id + ')"/><ellipse cx="88" cy="87" rx="17" ry="15" fill="#431407"/><ellipse cx="132" cy="87" rx="17" ry="15" fill="#431407"/>' +
+      '<ellipse cx="88" cy="87" rx="10" ry="10" fill="#FFF7ED"/><ellipse cx="132" cy="87" rx="10" ry="10" fill="#FFF7ED"/><ellipse cx="110" cy="105" rx="20" ry="13" fill="#FFF7ED"/>' +
+      '<ellipse cx="68" cy="103" rx="8" ry="5" fill="#FB7185" opacity=".4"/><ellipse cx="152" cy="103" rx="8" ry="5" fill="#FB7185" opacity=".4"/>' + faceSVG(mood) + gear + crown +
+      (stage === 3 ? '<g fill="#FDE68A"><path d="' + star(51, 72, 6) + '"/><path d="' + star(169, 81, 6) + '"/><path d="' + star(110, 180, 5) + '"/></g>' : '');
   }
 
-  function petSVG(type, level, uid) {
+  function dragonSVG(stage, uid, mood) {
+    const id = 'dr-' + uid;
+    const wings = stage === 1
+      ? '<path d="M75 91 Q42 60 39 69 Q37 98 72 118Z M145 91 Q178 60 181 69 Q183 98 148 118Z" fill="#FDE68A" stroke="#B45309" stroke-width="2"/><path d="M45 75 L69 108 M175 75 L151 108" stroke="#fff" stroke-width="2"/>'
+      : stage === 2
+        ? '<path d="M78 101 Q35 49 28 62 Q23 100 70 128 L84 118Z M142 101 Q185 49 192 62 Q197 100 150 128 L136 118Z" fill="#FBBF24" stroke="#92400E" stroke-width="2.5"/><path d="M35 69 L71 112 M44 58 L73 101 M185 69 L149 112 M176 58 L147 101" stroke="#FFF7CC" stroke-width="2"/>'
+        : '<path d="M78 102 Q29 42 20 56 Q14 94 69 133 L87 119Z M142 102 Q191 42 200 56 Q206 94 151 133 L133 119Z" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><path d="M25 62 L72 117 M35 51 L77 105 M47 51 L81 97 M195 62 L148 117 M185 51 L143 105 M173 51 L139 97" stroke="#FEF3C7" stroke-width="2.5"/><path d="M42 96 Q58 86 70 101 M178 96 Q162 86 150 101" fill="none" stroke="#B45309" stroke-width="3"/>';
+    const tail = stage === 1
+      ? '<path d="M143 161 Q174 151 188 173 L204 161 L198 183 Q181 199 151 181Z" fill="#F59E0B" stroke="#92400E" stroke-width="2"/><path d="M185 174 L200 164 L195 181" fill="#FDE68A"/>'
+      : stage === 2
+        ? '<path d="M143 160 Q169 147 184 166 L201 151 L197 174 L212 169 L202 188 Q177 196 150 180Z" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/><path d="M183 166 L197 155 L193 174 M196 178 L207 173 L199 187" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>'
+        : '<path d="M143 159 Q167 141 183 157 L199 137 L198 161 L216 151 L207 174 L218 172 L204 192 Q178 198 150 180Z" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><path d="M183 157 L196 142 L194 166 M198 169 L212 158 L204 179 M200 184 L212 177 L203 190" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>';
+    const horns = stage === 1
+      ? '<path d="M82 62 Q68 44 72 34 Q88 43 94 58 M138 62 Q152 44 148 34 Q132 43 126 58" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>'
+      : stage === 2
+        ? '<path d="M81 62 Q60 37 67 25 Q86 36 98 57 M139 62 Q160 37 153 25 Q134 36 122 57" fill="#FDE68A" stroke="#92400E" stroke-width="2.5"/><path d="M107 53 L110 35 L114 53" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/>'
+        : '<path d="M80 61 Q52 30 62 17 Q83 29 99 56 M140 61 Q168 30 158 17 Q137 29 121 56" fill="#FDE68A" stroke="#78350F" stroke-width="3"/><path d="M107 52 L110 26 L115 52 M91 49 L85 33 M129 49 L135 33" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.5"/>';
+    const crown = stage === 1 ? '' : stage === 2
+      ? '<path d="M89 53 L95 40 L104 47 L110 34 L117 47 L126 40 L132 54Z" fill="#FDE68A" stroke="#92400E" stroke-width="2"/><circle cx="110" cy="45" r="4" fill="#EF4444"/>'
+      : '<path d="M78 52 L85 28 L101 42 L110 20 L119 42 L135 28 L142 52Z" fill="#FDE68A" stroke="#78350F" stroke-width="3"/><path d="M85 49 L92 34 L103 45 L110 27 L117 45 L128 34 L135 49Z" fill="#FBBF24"/><circle cx="110" cy="39" r="6" fill="#EF4444" stroke="#fff" stroke-width="2"/>';
+    const armor = stage === 1 ? '' : stage === 2
+      ? '<path d="M76 127 Q110 146 144 127 L138 143 Q110 160 82 143Z" fill="#B45309" stroke="#FDE68A" stroke-width="2"/><path d="M110 138 L118 151 L110 165 L102 151Z" fill="#FDE68A" stroke="#fff" stroke-width="1.5"/>'
+      : '<path d="M66 124 Q110 153 154 124 L143 150 Q110 171 77 150Z" fill="#78350F" stroke="#FDE68A" stroke-width="3"/><path d="M110 137 L124 154 L110 178 L96 154Z" fill="#EF4444" stroke="#FEF3C7" stroke-width="2"/><path d="M110 143 L110 170" stroke="#FDE68A" stroke-width="2"/>';
+    return '<defs><linearGradient id="body-' + id + '" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#FEF3C7"/><stop offset=".55" stop-color="#FBBF24"/><stop offset="1" stop-color="#B45309"/></linearGradient><radialGradient id="aura-' + id + '"><stop stop-color="#FDE047" stop-opacity=".4"/><stop offset="1" stop-color="#FDE047" stop-opacity="0"/></radialGradient></defs>' +
+      (stage > 1 ? '<circle cx="110" cy="106" r="' + (stage === 2 ? 89 : 103) + '" fill="url(#aura-' + id + ')"/>' : '') +
+      '<ellipse cx="110" cy="198" rx="55" ry="8" fill="#0F172A" opacity=".1"/>' + tail + wings +
+      '<ellipse cx="75" cy="151" rx="10" ry="14" fill="#D97706" transform="rotate(-18 75 151)"/><ellipse cx="145" cy="151" rx="10" ry="14" fill="#D97706" transform="rotate(18 145 151)"/><ellipse cx="92" cy="180" rx="14" ry="8" fill="#B45309"/><ellipse cx="128" cy="180" rx="14" ry="8" fill="#B45309"/>' +
+      '<ellipse cx="110" cy="154" rx="41" ry="34" fill="url(#body-' + id + ')"/><path d="M77 145 Q110 163 143 145 L135 172 Q110 189 85 172Z" fill="#FDE68A" opacity=".8"/><path d="M91 151 L98 158 M110 155 L117 162 M129 151 L136 158 M92 169 L99 176 M121 169 L128 176" stroke="#B45309" stroke-width="2" opacity=".75"/>' +
+      '<ellipse cx="110" cy="88" rx="50" ry="43" fill="url(#body-' + id + ')"/><path d="M67 96 Q110 114 153 96 L146 120 Q110 139 74 120Z" fill="#FEF3C7"/>' + horns + faceSVG(mood) + armor + crown +
+      (stage === 3 ? '<g fill="#fff7cc"><path d="' + star(49, 77, 7) + '"/><path d="' + star(171, 75, 7) + '"/><path d="' + star(110, 184, 5) + '"/></g>' : '');
+  }
+
+  function petSVG(type, level, uid, mood) {
     const safe = String(uid).replace(/[^a-zA-Z0-9-]/g, '');
+    const stage = evolutionStage(level);
+    const emotion = mood || 'safe';
     let inner;
-    if (type === 'arctic_fox') inner = foxSVG(level, safe);
-    else if (type === 'red_panda') inner = pandaSVG(level, safe);
-    else inner = axolotlSVG(level, safe);
-    return '<svg viewBox="0 0 220 220" class="h-full w-full" role="img" aria-label="' + PETS[type].name + '">' + inner + '</svg>';
+    if (type === 'arctic_fox') inner = foxSVG(stage, safe, emotion);
+    else if (type === 'red_panda') inner = pandaSVG(stage, safe, emotion);
+    else if (type === 'gold_dragon') inner = dragonSVG(stage, safe, emotion);
+    else inner = axolotlSVG(stage, safe, emotion);
+    return '<svg viewBox="0 0 220 220" class="h-full w-full" role="img" aria-label="' + (PETS[type] || PETS.axolotl).name + ', ' + EVOLUTION_NAMES[stage - 1] + '">' + inner + '</svg>';
   }
 
   function paintPetMinis() {
@@ -915,34 +976,77 @@
   function moodState() {
     const spent = appState.dailySpent;
     const limit = appState.dailyLimit || 1;
+    const ratio = (spent / limit) * 100;
+    if (ratio > 100) {
+      return { kind: 'over', text: 'Status: Pusing & Lemas', icon: 'frown', cls: 'border-red-200 bg-red-50 text-red-700', iconCls: 'text-red-500' };
+    }
+    if (ratio >= 70) {
+      return { kind: 'warning', text: 'Status: Panik Mendekati Limit', icon: 'alert-triangle', cls: 'border-amber-200 bg-amber-50 text-amber-700', iconCls: 'text-amber-500' };
+    }
     if (!appState.transactions.length) {
-      return { text: 'Status: Menunggu Catatan Pertama', icon: 'sparkles', cls: 'border-slate-200 bg-white/90 text-slate-600', iconCls: 'text-slate-400' };
+      return { kind: 'safe', text: 'Status: Menunggu Catatan Pertama', icon: 'sparkles', cls: 'border-slate-200 bg-white/90 text-slate-600', iconCls: 'text-slate-400' };
     }
-    if (spent >= limit) {
-      return { text: 'Status: Cemas Batas Terlewati', icon: 'shield-alert', cls: 'border-red-200 bg-red-50 text-red-700', iconCls: 'text-red-500' };
-    }
-    if (spent >= limit * 0.75) {
-      return { text: 'Status: Waspada Batas Harian', icon: 'alert-triangle', cls: 'border-amber-200 bg-amber-50 text-amber-700', iconCls: 'text-amber-500' };
-    }
-    return { text: 'Status: Senang & Tenang', icon: 'heart-pulse', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700', iconCls: 'text-emerald-500' };
+    return { kind: 'safe', text: 'Status: Senang & Tenang', icon: 'heart-pulse', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700', iconCls: 'text-emerald-500' };
+  }
+
+  function isDragonUnlocked() {
+    return appState.balance >= 100000 || appState.streak >= 3;
+  }
+
+  function updatePetUnlocks() {
+    const unlocked = isDragonUnlocked();
+    document.querySelectorAll('[data-pet-option="gold_dragon"]').forEach((label) => {
+      const registerGroup = label.closest('[data-pet-group]').dataset.petGroup === 'register';
+      const available = unlocked && !registerGroup;
+      const input = label.querySelector('input');
+      const hint = label.querySelector('[data-pet-lock-hint]');
+      input.disabled = !available;
+      label.classList.toggle('is-locked', !available);
+      label.setAttribute('aria-disabled', String(!available));
+      hint.innerHTML = available
+        ? '<i data-lucide="unlock" class="h-3 w-3" aria-hidden="true"></i>Terbuka!'
+        : '<i data-lucide="lock" class="h-3 w-3" aria-hidden="true"></i>Saldo Rp100.000 atau streak 3 hari';
+    });
+    paintIcons();
   }
 
   let petSignature = '';
   function renderPet() {
-    const signature = appState.petType + '-' + appState.level;
+    const mood = moodState();
+    const stage = evolutionStage(appState.level);
+    const signature = appState.petType + '-' + stage + '-' + mood.kind;
     if (signature !== petSignature) {
-      $('pet-visual-container').innerHTML = petSVG(appState.petType, appState.level, 'main');
+      $('pet-visual-container').innerHTML = petSVG(appState.petType, stage, 'main', mood.kind);
       petSignature = signature;
     }
-    const mood = moodState();
+    const visual = $('pet-visual-container');
+    visual.classList.remove('pet-mood-safe', 'pet-mood-warning', 'pet-mood-over');
+    visual.classList.add('pet-mood-' + mood.kind);
+    visual.setAttribute('aria-label', 'Klik ' + appState.petName + ' untuk mendengar celetukan Partner Chibi');
     $('pet-mood-badge').className = 'relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur ' + mood.cls;
     $('pet-mood-badge').innerHTML = '<i data-lucide="' + mood.icon + '" class="h-3.5 w-3.5 ' + mood.iconCls + '"></i><span>' + mood.text + '</span>';
-    $('pet-level-badge').textContent = 'Level ' + appState.level + ' • ' + levelName(appState.level);
+    $('pet-level-badge').textContent = 'Level ' + appState.level + ' • ' + EVOLUTION_NAMES[stage - 1];
     $('pet-display-name').textContent = appState.petName || PETS[appState.petType].defaultName;
     $('pet-exp-text').textContent = appState.exp + ' / 100 EXP';
     $('pet-exp-bar').style.width = Math.min(100, appState.exp) + '%';
     $('nav-streak').textContent = appState.streak + ' Hari';
     $('nav-friend-count').textContent = 'Teman (' + appState.friends.length + ')';
+  }
+
+  let petSpeechTimer = 0;
+  function showPetSpeech() {
+    const mood = moodState();
+    const lines = {
+      safe: ['Keren! Pengeluaranmu masih aman. Yuk, sisihkan sedikit untuk tabungan!', 'Dompet sehat, hati tenang. Kamu hebat!', 'Sebelum checkout, tanya dulu: butuh atau cuma ingin?'],
+      warning: ['Waduh, limit mulai dekat! Tahan dulu jajan impulsifnya ya.', 'Sisa budget kita menipis. Cek prioritas sebelum belanja lagi!', 'Aku mulai berkeringat... mungkin sekarang waktunya bilang “nanti dulu”.'],
+      over: ['Limit terlewati! Yuk, rem pengeluaran dan susun ulang budget.', 'Aku pusing lihat pengeluaran hari ini. Besok kita mulai lebih rapi, ya!', 'Saatnya mode hemat: cek kebutuhan penting dan tunda yang bisa menunggu.']
+    };
+    const choices = lines[mood.kind];
+    const bubble = $('pet-speech');
+    bubble.textContent = choices[Math.floor(Math.random() * choices.length)];
+    bubble.classList.remove('hidden');
+    window.clearTimeout(petSpeechTimer);
+    petSpeechTimer = window.setTimeout(() => bubble.classList.add('hidden'), 4200);
   }
 
   function renderFinance() {
@@ -1053,6 +1157,7 @@
 
   function render() {
     recalc();
+    updatePetUnlocks();
     renderPet();
     renderFinance();
     renderTable();
@@ -1111,7 +1216,7 @@
   function enterDashboard(account) {
     resetState();
     appState.user = { id: account.id, name: account.name, username: account.username, email: account.email || '', avatarUrl: null };
-    appState.petType = account.petType || 'axolotl';
+    appState.petType = PETS[account.petType] ? account.petType : 'axolotl';
     appState.petName = account.petName || PETS[appState.petType].defaultName;
     appState.dailyLimit = Math.max(1000, Number(account.dailyLimit) || 50000);
     appState.petExp = Math.max(0, Number(account.petExp) || 0);
@@ -1208,6 +1313,7 @@
     $('auth-view').classList.remove('hidden');
     $('profile-menu').classList.add('hidden');
     resetState();
+    updatePetUnlocks();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -1238,10 +1344,11 @@
   }
 
   function updateModalPreview(type) {
-    $('modal-pet-preview').innerHTML = petSVG(type, appState.level, 'preview');
+    $('modal-pet-preview').innerHTML = petSVG(type, appState.level, 'preview', moodState().kind);
   }
 
   function openPetSettings() {
+    updatePetUnlocks();
     $('pet-name-input').value = appState.petName;
     $('pet-limit-input').value = appState.dailyLimit;
     setPetSelection('settings', appState.petType);
@@ -1339,6 +1446,13 @@
         if (group.dataset.petGroup === 'settings') updateModalPreview(e.target.value);
       });
     });
+    $('pet-visual-container').addEventListener('click', showPetSpeech);
+    $('pet-visual-container').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showPetSpeech();
+      }
+    });
 
     $('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1376,6 +1490,10 @@
       }
       if (!isValidUsername(username)) {
         toast('Username tidak valid', 'Gunakan 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.', 'red');
+        return;
+      }
+      if (petType === 'gold_dragon' && !isDragonUnlocked()) {
+        toast('Naga Emas terkunci', 'Capai saldo Rp 100.000 atau streak 3 hari untuk membuka Naga Emas.', 'amber');
         return;
       }
       const petName = PETS[petType].defaultName;
@@ -1485,7 +1603,7 @@
       }
     });
 
-    $('pet-settings-form').addEventListener('submit', (e) => {
+    $('pet-settings-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = $('pet-name-input').value.trim();
       const variant = (document.querySelector('input[name="pet-variant"]:checked') || {}).value || appState.petType;
@@ -1494,7 +1612,18 @@
         toast('Nama pet kosong', 'Beri nama partner Chibi kamu sebelum menyimpan.', 'red');
         return;
       }
-      // TODO: SUPABASE DATABASE — update kolom pet_name, pet_type, daily_limit pada profil user.
+      if (variant === 'gold_dragon' && !isDragonUnlocked()) {
+        toast('Naga Emas terkunci', 'Capai saldo Rp 100.000 atau streak 3 hari untuk membuka Naga Emas.', 'amber');
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ data: { pet_type: variant } });
+        if (error) throw error;
+      } catch (error) {
+        toast('Varian pet gagal disimpan', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+        return;
+      }
+      // Keep pet type in Auth metadata; do not extend the user_profiles schema.
       const typeChanged = variant !== appState.petType;
       appState.petName = name;
       appState.petType = variant;
