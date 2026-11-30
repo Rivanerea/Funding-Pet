@@ -24,9 +24,7 @@
     }
   };
 </script>
-    }
-  };
-</script>
+
 <style>
   :root{
     --bg:#F4F7F6; --surface:#FFFFFF; --fg:#0F172A; --muted:#64748B; --border:#E2E8F0;
@@ -161,6 +159,8 @@
   .pet-option.is-selected .check{ opacity:1; }
   .pet-option:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
   .modal-panel{ animation:panel-in .22s cubic-bezier(.2,.8,.2,1) both; }
+  .modal{ overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .modal > [data-close]{ position:fixed; }
   .toast-in{ animation:toast-in .26s cubic-bezier(.2,.8,.2,1) both; }
   :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   @keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-7px); } }
@@ -194,10 +194,10 @@
       <div id="login-panel" class="mt-6">
         <form id="form-login" class="space-y-4" data-od-id="login-form">
           <label class="block" for="login-identity">
-            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Email atau Username</span>
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600">Email</span>
             <span class="relative block">
               <i data-lucide="mail" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
-              <input id="login-identity" type="text" required autocomplete="username" class="field pl-10" placeholder="nama@email.com atau @username">
+              <input id="login-identity" type="email" required autocomplete="username" class="field pl-10" placeholder="nama@email.com">
             </span>
           </label>
           <label class="block" for="login-password">
@@ -218,10 +218,6 @@
           <button id="forgot-password" type="button" class="mt-2 w-full py-2 text-center text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-800">
             Lupa password?
           </button>
-          <button id="demo-login" type="button" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold text-slate-500 transition-colors hover:text-emerald-700">
-            <i data-lucide="zap" class="h-3.5 w-3.5" aria-hidden="true"></i>
-            <span>Masuk Cepat (Akun Baru Kosong)</span>
-        </button>
       </div>
 
       <form id="form-register" class="mt-6 hidden space-y-4" data-od-id="register-form">
@@ -251,6 +247,7 @@
               <i data-lucide="eye" class="h-4 w-4" aria-hidden="true"></i>
             </button>
           </span>
+          <span id="reg-password-status" class="mt-1.5 block text-[11px] text-slate-400" role="status" aria-live="polite">Password minimal 6 karakter.</span>
         </label>
 
         <div>
@@ -295,11 +292,11 @@
         </button>
       </form>
     </div>
-    <p class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">Prototipe antarmuka. Data hanya tersimpan selama sesi berlangsung.</p>
+    <p class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">Akun dan transaksi tersimpan di FundingPet.</p>
   </div>
 </main>
 
-<div id="modal-reset-password" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+<div id="modal-reset-password" class="modal fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
   <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
   <div class="relative flex min-h-full items-center justify-center px-4 py-6">
     <div class="modal-panel w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
@@ -545,7 +542,7 @@
   </main>
 </div>
 
-<div id="modal-pet-settings" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="pet-modal-title">
+<div id="modal-pet-settings" class="modal fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="pet-modal-title">
   <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
   <div class="relative flex min-h-full items-center justify-center px-4 py-6 sm:py-10">
     <div class="modal-panel w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
@@ -608,7 +605,7 @@
   </div>
 </div>
 
-<div id="modal-friends" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="friends-modal-title">
+<div id="modal-friends" class="modal fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="friends-modal-title">
   <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
   <div class="relative flex min-h-full items-center justify-center px-4 py-6 sm:py-10">
     <div class="modal-panel w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
@@ -636,7 +633,7 @@
   </div>
 </div>
 
-<div id="modal-account" class="modal fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+<div id="modal-account" class="modal fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
   <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-close></div>
   <div class="relative flex min-h-full items-center justify-center px-4 py-6 sm:py-10">
     <div class="modal-panel w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
@@ -707,7 +704,7 @@
     const SUPABASE_URL = 'https://gxkqfkevzwgcnrurjugk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_YOtE6bA7SXtYd8VymnAC9g_ddT4TBBE';
 
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   </script>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -727,9 +724,9 @@
   };
 
   const appState = {
-    user: { name: '', username: '', email: '', avatarUrl: null },
+    user: { id: '', name: '', username: '', email: '', avatarUrl: null },
     balance: 0, income: 0, expense: 0, dailySpent: 0, dailyLimit: 50000,
-    exp: 0, level: 1, streak: 0,
+    exp: 0, petExp: 0, level: 1, streak: 0,
     petType: 'axolotl', petName: 'Axie',
     transactions: [], friends: []
   };
@@ -1100,9 +1097,9 @@
   }
 
   function resetState() {
-    appState.user = { name: '', username: '', email: '', avatarUrl: null };
+    appState.user = { id: '', name: '', username: '', email: '', avatarUrl: null };
     appState.balance = 0; appState.income = 0; appState.expense = 0; appState.dailySpent = 0;
-    appState.dailyLimit = 50000; appState.exp = 0; appState.level = 1; appState.streak = 0;
+    appState.dailyLimit = 50000; appState.exp = 0; appState.petExp = 0; appState.level = 1; appState.streak = 0;
     appState.petType = 'axolotl'; appState.petName = 'Axie';
     appState.transactions = []; appState.friends = [];
     petSignature = '';
@@ -1113,16 +1110,97 @@
 
   function enterDashboard(account) {
     resetState();
-    appState.user = { name: account.name, username: account.username, email: account.email || '', avatarUrl: null };
+    appState.user = { id: account.id, name: account.name, username: account.username, email: account.email || '', avatarUrl: null };
     appState.petType = account.petType || 'axolotl';
     appState.petName = account.petName || PETS[appState.petType].defaultName;
     appState.dailyLimit = Math.max(1000, Number(account.dailyLimit) || 50000);
+    appState.petExp = Math.max(0, Number(account.petExp) || 0);
+    appState.level = Math.floor(appState.petExp / 100) + 1;
+    appState.exp = appState.petExp % 100;
+    appState.transactions = account.transactions || [];
     $('pet-limit-input').value = appState.dailyLimit;
     $('auth-view').classList.add('hidden');
     $('dashboard-view').classList.remove('hidden');
     setAuthMode('login');
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  async function loadAuthenticatedUser(user) {
+    let { data: profile, error } = await supabaseClient
+      .from('user_profiles')
+      .select('id, name, username, pet_name, pet_exp, daily_limit')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (error) throw error;
+
+    if (!profile) {
+      const metadata = user.user_metadata || {};
+      const name = String(metadata.name || '').trim();
+      const username = normalizeUsername(metadata.username);
+      if (!name || !isValidUsername(username)) {
+        throw new Error('Profil akun tidak ditemukan. Silakan hubungi administrator.');
+      }
+      const profileInsert = await supabaseClient.from('user_profiles').insert({
+        id: user.id,
+        name: name,
+        username: username,
+        pet_name: metadata.pet_name || 'Axie',
+        pet_exp: Number(metadata.pet_exp) || 0,
+        daily_limit: Number(metadata.daily_limit) || 50000
+      }).select('id, name, username, pet_name, pet_exp, daily_limit').single();
+      if (profileInsert.error) throw profileInsert.error;
+      profile = profileInsert.data;
+    }
+
+    const transactionsResult = await supabaseClient
+      .from('transactions')
+      .select('id, user_id, title, amount, type, category, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+    if (transactionsResult.error) throw transactionsResult.error;
+
+    enterDashboard({
+      id: user.id,
+      name: profile.name,
+      username: profile.username,
+      email: user.email || '',
+      petName: profile.pet_name,
+      petType: (user.user_metadata || {}).pet_type || 'axolotl',
+      petExp: profile.pet_exp,
+      dailyLimit: profile.daily_limit,
+      transactions: (transactionsResult.data || []).map((transaction) => ({
+        id: String(transaction.id),
+        desc: transaction.title,
+        amount: Number(transaction.amount),
+        type: transaction.type,
+        category: transaction.category,
+        date: transaction.created_at
+      }))
+    });
+  }
+
+  async function loadCurrentSession() {
+    try {
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (error) {
+        if (error.name === 'AuthSessionMissingError' || error.message === 'Auth session missing!') {
+          $('auth-view').classList.remove('hidden');
+          $('dashboard-view').classList.add('hidden');
+          return;
+        }
+        toast('Sesi tidak dapat diperiksa', error.message, 'red');
+        return;
+      }
+      if (!data.user) {
+        $('auth-view').classList.remove('hidden');
+        $('dashboard-view').classList.add('hidden');
+        return;
+      }
+      await loadAuthenticatedUser(data.user);
+    } catch (error) {
+      toast('Data akun gagal dimuat', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+    }
   }
 
   function leaveDashboard() {
@@ -1226,6 +1304,20 @@
     $('tab-register').addEventListener('click', () => setAuthMode('register'));
     bindPasswordToggle('toggle-login-password', 'login-password');
     bindPasswordToggle('toggle-reg-password', 'reg-password');
+    $('reg-password').addEventListener('input', (e) => {
+      const password = e.target.value;
+      const minimum = e.target.minLength;
+      const status = $('reg-password-status');
+      const meetsRequirement = password.length >= minimum;
+      status.className = 'mt-1.5 block text-[11px] ' + (meetsRequirement ? 'text-emerald-600' : password ? 'text-red-600' : 'text-slate-400');
+      status.textContent = meetsRequirement
+        ? 'Password memenuhi syarat.'
+        : password
+          ? 'Password terlalu pendek (' + password.length + '/' + minimum + ' karakter).'
+          : 'Password minimal ' + minimum + ' karakter.';
+      if (password) e.target.setAttribute('aria-invalid', String(!meetsRequirement));
+      else e.target.removeAttribute('aria-invalid');
+    });
     $('forgot-password').addEventListener('click', () => {
       $('reset-password-email').value = '';
       $('reset-password-status').classList.add('hidden');
@@ -1248,42 +1340,34 @@
       });
     });
 
-    $('form-login').addEventListener('submit', (e) => {
+    $('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const raw = $('login-identity').value.trim();
-      if (!raw) return;
-      const local = raw.includes('@') && raw.indexOf('@') > 0 ? raw.split('@')[0] : raw.replace(/^@/, '');
-      const username = local.replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase() || 'pengguna';
-      const display = username.replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      // TODO: SUPABASE AUTH — ganti simulasi ini dengan signInWithPassword / getUser.
-      enterDashboard({
-        name: display,
-        username: username,
-        email: raw.includes('@') ? raw : '',
-        petType: 'axolotl',
-        petName: 'Axie',
-        dailyLimit: 50000
-      });
-      toast('Berhasil masuk', 'Selamat datang, ' + display + '. Dashboard baru siap diisi.', 'emerald');
+      try {
+        const email = $('login-identity').value.trim();
+        const password = $('login-password').value;
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+        if (error) {
+          toast('Gagal masuk', 'Email belum terdaftar atau password salah. Periksa kembali atau daftar akun baru.', 'red');
+          return;
+        }
+        if (!data.user) {
+          toast('Gagal masuk', 'Supabase tidak mengembalikan data akun. Silakan coba lagi.', 'red');
+          return;
+        }
+        await loadAuthenticatedUser(data.user);
+        toast('Berhasil masuk', 'Selamat datang, ' + appState.user.name + '.', 'emerald');
+      } catch (error) {
+        toast('Gagal masuk', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+      }
     });
 
-    $('demo-login').addEventListener('click', () => {
-      enterDashboard({
-        name: 'Pengguna Baru',
-        username: 'penggunabaru',
-        email: '',
-        petType: 'axolotl',
-        petName: 'Axie',
-        dailyLimit: 50000
-      });
-      toast('Mode demo aktif', 'Kamu masuk ke akun baru dengan dashboard kosong.', 'indigo');
-    });
-
-    $('form-register').addEventListener('submit', (e) => {
+    $('form-register').addEventListener('submit', async (e) => {
       e.preventDefault();
+      try {
       const name = $('reg-name').value.trim();
       const username = normalizeUsername($('reg-username').value);
       const email = $('reg-email').value.trim();
+      const password = $('reg-password').value;
       const petType = (document.querySelector('input[name="reg-pet"]:checked') || {}).value || 'axolotl';
       const limit = Math.max(1000, Number($('reg-limit').value) || 50000);
       if (!name || !username) {
@@ -1294,16 +1378,63 @@
         toast('Username tidak valid', 'Gunakan 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.', 'red');
         return;
       }
-      // TODO: SUPABASE AUTH — daftarkan akun (signUp) lalu simpan profil ke tabel users.
-      enterDashboard({
+      const petName = PETS[petType].defaultName;
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            name: name,
+            username: username,
+            pet_name: petName,
+            pet_type: petType,
+            pet_exp: 0,
+            daily_limit: limit
+          }
+        }
+      });
+      if (error) {
+        toast('Pendaftaran gagal', error.message, 'red');
+        return;
+      }
+      if (!data.user) {
+        toast('Pendaftaran gagal', 'Supabase tidak mengembalikan data akun. Silakan coba lagi.', 'red');
+        return;
+      }
+      const profileResult = await supabaseClient.from('user_profiles').insert({
+        id: data.user.id,
         name: name,
         username: username,
-        email: email,
-        petType: petType,
-        petName: PETS[petType].defaultName,
-        dailyLimit: limit
+        pet_name: petName,
+        pet_exp: 0,
+        daily_limit: limit
       });
-      toast('Akun dibuat', 'Halo ' + name + ', ' + appState.petName + ' menunggu catatan pertamamu.', 'emerald');
+      if (profileResult.error) {
+        if (data.session) {
+          const signOutResult = await supabaseClient.auth.signOut();
+          if (signOutResult.error) {
+            toast('Profil belum tersimpan', signOutResult.error.message, 'red');
+            return;
+          }
+        }
+        toast('Akun dibuat, profil belum tersimpan', profileResult.error.message + ' Setelah konfirmasi email, coba masuk kembali untuk menyelesaikan sinkronisasi profil.', 'red');
+        return;
+      }
+      if (data.session) {
+        try {
+          await loadAuthenticatedUser(data.user);
+        } catch (loadError) {
+          toast('Akun dibuat, data gagal dimuat', loadError.message || 'Silakan masuk kembali.', 'red');
+          return;
+        }
+        toast('Akun dibuat', 'Halo ' + name + ', ' + appState.petName + ' menunggu catatan pertamamu.', 'emerald');
+      } else {
+        setAuthMode('login');
+        toast('Pendaftaran berhasil', 'Periksa email untuk konfirmasi akun, lalu masuk dengan email dan password.', 'emerald');
+      }
+      } catch (error) {
+        toast('Pendaftaran gagal', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+      }
     });
 
     $('btn-profile').addEventListener('click', (e) => {
@@ -1327,7 +1458,7 @@
 
     document.querySelectorAll('.modal').forEach((modal) => {
       modal.addEventListener('click', (e) => {
-        if (e.target.closest('[data-close]')) closeModal();
+        if (e.target.closest('[data-close]') || !e.target.closest('.modal-panel')) closeModal();
       });
     });
 
@@ -1340,10 +1471,18 @@
       $('profile-menu').classList.add('hidden');
       openAccount();
     });
-    $('btn-logout').addEventListener('click', () => {
-      // TODO: SUPABASE AUTH — panggil supabase.auth.signOut() di sini.
+    $('btn-logout').addEventListener('click', async () => {
+      try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        toast('Gagal keluar', error.message, 'red');
+        return;
+      }
       leaveDashboard();
-      toast('Kamu sudah keluar', 'Sesi demo dihentikan dan data sesi dibersihkan.', 'slate');
+      toast('Kamu sudah keluar', 'Sesi akun telah ditutup.', 'slate');
+      } catch (error) {
+        toast('Gagal keluar', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+      }
     });
 
     $('pet-settings-form').addEventListener('submit', (e) => {
@@ -1401,8 +1540,10 @@
       toast('Teman ditambahkan', '@' + username + ' masuk ke papan peringkat. Data tampil setelah sinkronisasi.', 'indigo');
     });
 
-    $('tx-form').addEventListener('submit', (e) => {
+    $('tx-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      let savedTransaction = null;
+      try {
       const desc = $('tx-desc').value.trim();
       const amount = Number($('tx-amount').value);
       const type = $('tx-type').value;
@@ -1411,24 +1552,50 @@
         toast('Catatan belum valid', 'Isi keterangan dan nominal berupa bilangan bulat lebih dari 0.', 'red');
         return;
       }
-      // TODO: SUPABASE DATABASE — insert transaksi, lalu panggil RPC update saldo/exp/streak.
-      appState.transactions.push({
-        id: String(Date.now()) + Math.random().toString(16).slice(2, 6),
-        desc: desc,
-        amount: amount,
-        type: type,
-        category: category,
-        date: new Date().toISOString()
-      });
+      const { data: transaction, error: transactionError } = await supabaseClient
+        .from('transactions')
+        .insert({
+          user_id: appState.user.id,
+          title: desc,
+          amount: amount,
+          type: type,
+          category: category
+        })
+        .select('id, user_id, title, amount, type, category, created_at')
+        .single();
+      if (transactionError) {
+        toast('Transaksi gagal disimpan', transactionError.message, 'red');
+        return;
+      }
+
+      savedTransaction = {
+        id: String(transaction.id),
+        desc: transaction.title,
+        amount: Number(transaction.amount),
+        type: transaction.type,
+        category: transaction.category,
+        date: transaction.created_at
+      };
+      const nextPetExp = appState.petExp + 20;
+      const { data: profile, error: profileError } = await supabaseClient
+        .from('user_profiles')
+        .update({ pet_exp: nextPetExp })
+        .eq('id', appState.user.id)
+        .select('pet_exp')
+        .single();
+      appState.transactions.push(savedTransaction);
+      $('tx-form').reset();
+      if (profileError) {
+        render();
+        toast('Transaksi tersimpan, EXP gagal diperbarui', profileError.message, 'red');
+        return;
+      }
 
       const beforeLevel = appState.level;
       const beforeSpent = appState.dailySpent;
-      appState.exp += 20;
-      while (appState.exp >= 100) {
-        appState.exp -= 100;
-        appState.level += 1;
-      }
-      $('tx-form').reset();
+      appState.petExp = Number(profile.pet_exp);
+      appState.exp = appState.petExp % 100;
+      appState.level = Math.floor(appState.petExp / 100) + 1;
       render();
 
       toast('Transaksi tersimpan', '+20 EXP untuk ' + appState.petName + ' • ' + rupiah(amount) + '.', 'emerald');
@@ -1443,15 +1610,37 @@
           toast('Hampir menyentuh batas', 'Sudah 75% batas harian terpakai. Sisa ' + rupiah(Math.max(0, limit - appState.dailySpent)) + '.', 'amber');
         }
       }
+      } catch (error) {
+        if (savedTransaction) {
+          appState.transactions.push(savedTransaction);
+          $('tx-form').reset();
+          render();
+          toast('Transaksi tersimpan, EXP gagal disinkronkan', error.message || 'Coba muat ulang halaman untuk menyinkronkan data.', 'red');
+        } else {
+          toast('Transaksi gagal disimpan', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+        }
+      }
     });
 
-    $('tx-table-body').addEventListener('click', (e) => {
+    $('tx-table-body').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-del]');
       if (!btn) return;
-      // TODO: SUPABASE DATABASE — hapus baris transaksi berdasarkan id lalu sinkronkan ulang total.
+      try {
+      const { error } = await supabaseClient
+        .from('transactions')
+        .delete()
+        .eq('id', btn.dataset.del)
+        .eq('user_id', appState.user.id);
+      if (error) {
+        toast('Transaksi gagal dihapus', error.message, 'red');
+        return;
+      }
       appState.transactions = appState.transactions.filter((t) => t.id !== btn.dataset.del);
       render();
       toast('Transaksi dihapus', 'Saldo dan ringkasan sudah dihitung ulang.', 'slate');
+      } catch (error) {
+        toast('Transaksi gagal dihapus', error.message || 'Periksa koneksi internet dan coba lagi.', 'red');
+      }
     });
 
     $('tx-search').addEventListener('input', renderTable);
@@ -1522,6 +1711,8 @@
     ['account-password', 'account-password-confirm'].forEach((id) => {
       $(id).addEventListener('input', () => $('password-error').classList.add('hidden'));
     });
+
+    loadCurrentSession();
   });
 
   </script>
