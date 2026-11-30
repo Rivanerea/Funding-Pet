@@ -8,17 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,400..700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui'] },
         boxShadow: {
           card: '0 1px 3px rgba(15,23,42,0.04)',
           float: '0 18px 50px -24px rgba(15,23,42,0.18)'
         }
       }
+    }
+  };
+</script>
     }
   };
 </script>
@@ -697,6 +702,13 @@
 <div id="toast-container" class="pointer-events-none fixed bottom-5 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:right-5" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://gxkqfkevzwgcnrurjugk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_YOtE6bA7SXtYd8VymnAC9g_ddT4TBBE';
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  </script>
 <script>
   const $ = (id) => document.getElementById(id);
   const PETS = {
@@ -1511,6 +1523,7 @@
       $(id).addEventListener('input', () => $('password-error').classList.add('hidden'));
     });
   });
-</script>
+
+  </script>
 </body>
 </html>
